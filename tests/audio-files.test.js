@@ -14,6 +14,8 @@ import {
   patternUnits,
 } from "../js/morse.js";
 import { VOICES } from "../js/voices.js";
+import { afHeartSpokenE } from "../js/af-heart-e.js";
+import { activeLoudnessLufs } from "../js/loudness.js";
 import { decodePcm16Wav, rms } from "../js/wav.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,6 +49,77 @@ test("eSpeak NG A is the approved eigh pronunciation, and eSpeak NG I stays", ()
     sha256("audio/voices/espeak-ng/sequences/koch-start.wav"),
     "948d2b28ff12bbaa81a92cae0415228083dbee0a48207be72516a9de4468702f",
   );
+});
+
+test("af_heart E is the approved vowel from B, and the other E recordings stay", () => {
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/E.wav"),
+    "8aa01d80308de22d975a18602690f5e9cbeee7fbdb447e28253e4ba5ecbacc61",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/characters/E.wav"),
+    "fd15386300029bfae1d845f8eefacde69f501f6dc98bbb363945329fc0ca44a5",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/B.wav"),
+    "7f7eb209269c6b8ee4fec055f4d162ed1c673b5780eb6e88532cca5aaa551751",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/A.wav"),
+    "30d67b1e32bf4546115928718c7d5da8504cdb1db788b0ddef49e4012503e491",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/I.wav"),
+    "ece957761c0e9b3bacbc563cbe539daa5dfae52f109804b142469af125ad228e",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/K.wav"),
+    "7c899a1fd8924651f1fefb6d9b97ed648aafa7477fb111ad1dac521abe7450bc",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/sequences/koch-start.wav"),
+    "cbfc5cfce1f18282bdef1c00aff43d16d36c42a45cc2137e49d97f66155821f5",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/sequences/koch-six.wav"),
+    "fa154166f42e1a9215e210f49cb7c28705f9b10094f96cee1ccfc24ab2f840f6",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/sequences/digits.wav"),
+    "2dadf9397172a6823e8a778dfaf89f5b4b9531b39fb07feace8e43853d614298",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/E.wav"),
+    "09e59623230799c22b46fa840d21e67ede086d814ce6e69190201a2e378dce91",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/A.wav"),
+    "009db017f30c163b3279e5e4fa6a3f40f9537bce4bddffbcf285844ce9cde3af",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/E.wav"),
+    "f37a9cdc29b7b1bf797cca603ef42dc7c9a230301970fba1096fa7109ad61a0e",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/A.wav"),
+    "f3d883c87862787e78e44b6d125f036358067d6d86dfe6d7e61e4e30fb6df546",
+  );
+  const bee = readWav("audio/voices/af-heart/speech/B.wav").samples;
+  const approved = readWav("audio/voices/af-heart/speech/E.wav").samples;
+  const built = afHeartSpokenE(bee, SAMPLE_RATE);
+  assert.equal(built.length, approved.length);
+  let pcmDelta = 0;
+  let peak = 0;
+  for (let i = 0; i < built.length; i += 1) {
+    peak = Math.max(peak, Math.abs(built[i]));
+    pcmDelta = Math.max(
+      pcmDelta,
+      Math.abs(Math.round(built[i] * 32768) - Math.round(approved[i] * 32768)),
+    );
+  }
+  assert.ok(pcmDelta <= 5);
+  assert.ok(peak < 0.95);
+  assert.ok(Math.abs(activeLoudnessLufs(built, SAMPLE_RATE) - -20.29) < 0.02);
 });
 
 test("af_heart A is the approved stressed eɪ pronunciation, and the other A and I recordings stay", () => {

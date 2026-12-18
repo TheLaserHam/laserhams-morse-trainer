@@ -43,6 +43,7 @@ import {
   resampleLinear,
   trimSilence,
 } from "../js/wav.js";
+import { afHeartSpokenE } from "../js/af-heart-e.js";
 import { DEFAULT_VOICE_ID, VOICES } from "../js/voices.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -215,6 +216,9 @@ function prepareKokoro(referenceSpeech) {
         LOUDNESS_TARGET_LUFS,
       ).medianLufs;
       const leveled = levelSpeech(speech, referenceLevel);
+      if (voice.engineVoice === "af_heart") {
+        leveled.speech.set("E", afHeartSpokenE(leveled.speech.get("B"), SAMPLE_RATE));
+      }
       for (const character of CHARACTERS) {
         const matched = leveled.speech.get(character);
         writeFileSync(path.join(speechDir, `${character}.wav`), encodePcm16Wav(matched, SAMPLE_RATE));
