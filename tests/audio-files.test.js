@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -17,9 +18,40 @@ import { decodePcm16Wav, rms } from "../js/wav.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+function sha256(relativePath) {
+  return createHash("sha256").update(readFileSync(path.join(root, relativePath))).digest("hex");
+}
+
 function readWav(relativePath) {
   return decodePcm16Wav(readFileSync(path.join(root, relativePath)));
 }
+
+test("am_michael R is the approved stressed pronunciation, and the other R recordings stay", () => {
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/R.wav"),
+    "45cf1aecaa9d38c7af40b5fb29017b13bbe14bed30f99db62cf5a7357b50066c",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/R.wav"),
+    "e2a85ab33a2dabc45b3969109a58d9f441e3d1f2b89c6249d8308dc77ddeb27d",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/R.wav"),
+    "40f44d641cc386c231e26f16be0ec465d7a9859a9581776b4dedcb50a462b31c",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/K.wav"),
+    "d871207a84f374244ed9b53e17fa850c7ae0fb1c63c284f2789a9fbdcb848d61",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/sequences/koch-start.wav"),
+    "7ad4cdce5d10808a281bab498d78fd348b855d579e49b126b8ddc1c42b04bef6",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/sequences/digits.wav"),
+    "4332621c8876c49efc3e05a591372af9012c59a5f5d26f73da15438a6ee8b2f8",
+  );
+});
 
 test("shipped audio matches the manifest, every voice, and Morse timing", () => {
   const manifest = JSON.parse(readFileSync(path.join(root, "audio", "manifest.json"), "utf8"));

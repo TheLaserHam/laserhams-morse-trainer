@@ -56,7 +56,13 @@ def main() -> None:
     import kokoro
     from kokoro import KPipeline
 
-    names = json.loads(Path(args.names).read_text())
+    payload = json.loads(Path(args.names).read_text())
+    if isinstance(payload, dict) and "names" in payload:
+        names = payload["names"]
+        overrides = payload.get("overrides", {})
+    else:
+        names = payload
+        overrides = {}
     voices = ("af_heart", "am_michael")
     sample_rate = 24000
     speed = 1.0
@@ -64,9 +70,11 @@ def main() -> None:
     pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
 
     for voice in voices:
+        voice_text = overrides.get(voice, {})
         for character, spoken in names.items():
+            text = voice_text.get(character, spoken)
             chunks = []
-            for result in pipeline(spoken, voice=voice, speed=speed):
+            for result in pipeline(text, voice=voice, speed=speed):
                 audio = result.output.audio if result.output is not None else None
                 if audio is None:
                     continue

@@ -137,6 +137,23 @@ export function spokenName(character) {
   return SPOKEN_NAMES[key];
 }
 
+/**
+ * Kokoro text when a voice should not use the shared spelling.
+ * am_michael says the shared spelling "are" as unstressed ɑɹ, with a dark
+ * start that sounds like "uahr". The text "ar" is the stressed ˈɑɹ George chose.
+ * eSpeak NG and af_heart keep "are".
+ */
+export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
+  am_michael: Object.freeze({ R: "ar" }),
+});
+
+export function kokoroSpokenText(engineVoice, character) {
+  const key = normalizeCharacter(character);
+  const overrides = KOKORO_SPOKEN_OVERRIDES[engineVoice];
+  if (overrides && Object.prototype.hasOwnProperty.call(overrides, key)) return overrides[key];
+  return SPOKEN_NAMES[key];
+}
+
 export function patternOf(character) {
   return MORSE[normalizeCharacter(character)];
 }

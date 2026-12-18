@@ -24,6 +24,7 @@ import {
   SPEECH_ENGINE,
   generateSequence,
   patternOf,
+  kokoroSpokenText,
   spokenName,
 } from "../js/morse.js";
 import {
@@ -171,7 +172,15 @@ function prepareKokoro(referenceSpeech) {
   const rawDir = path.join(tempDir, "raw");
   writeFileSync(
     namesPath,
-    JSON.stringify(Object.fromEntries(CHARACTERS.map((character) => [character, spokenName(character)]))),
+    JSON.stringify({
+      names: Object.fromEntries(CHARACTERS.map((character) => [character, spokenName(character)])),
+      overrides: Object.fromEntries(
+        VOICES.filter((voice) => voice.engine === "Kokoro-82M").map((voice) => [
+          voice.engineVoice,
+          Object.fromEntries(CHARACTERS.map((character) => [character, kokoroSpokenText(voice.engineVoice, character)])),
+        ]),
+      ),
+    }),
   );
   try {
     execFileSync("python3", [
