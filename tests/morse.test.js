@@ -155,6 +155,9 @@ test("spoken names cover every character once", () => {
   assert.equal(kokoroSpokenText("am_michael", "r"), "ar");
   assert.equal(kokoroSpokenText("af_heart", "R"), "are");
   assert.equal(kokoroSpokenText("am_michael", "K"), "kay");
+  assert.equal(kokoroSpokenText("af_heart", "K"), "[kay](/keɪ/)");
+  assert.equal(kokoroSpokenText("af_heart", "k"), "[kay](/keɪ/)");
+  assert.equal(SPOKEN_NAMES.K, "kay");
 });
 
 test("the character set is A to Z and 0 to 9", () => {

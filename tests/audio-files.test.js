@@ -26,6 +26,33 @@ function readWav(relativePath) {
   return decodePcm16Wav(readFileSync(path.join(root, relativePath)));
 }
 
+test("af_heart K is the approved keɪ pronunciation, and the other K recordings stay", () => {
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/K.wav"),
+    "7c899a1fd8924651f1fefb6d9b97ed648aafa7477fb111ad1dac521abe7450bc",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/K.wav"),
+    "a8e7aa131c6e1184895fccdb1980fcd78ff2c647aad42423cc9991d5e2f9f9b1",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/K.wav"),
+    "d871207a84f374244ed9b53e17fa850c7ae0fb1c63c284f2789a9fbdcb848d61",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/A.wav"),
+    "a12d88fb3cf48422f4c2068d9f3b65fc65b7e5b9ee86e59f51d6c795c79d4ef8",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/sequences/digits.wav"),
+    "2dadf9397172a6823e8a778dfaf89f5b4b9531b39fb07feace8e43853d614298",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/R.wav"),
+    "45cf1aecaa9d38c7af40b5fb29017b13bbe14bed30f99db62cf5a7357b50066c",
+  );
+});
+
 test("am_michael R is the approved stressed pronunciation, and the other R recordings stay", () => {
   assert.equal(
     sha256("audio/voices/am-michael/speech/R.wav"),
