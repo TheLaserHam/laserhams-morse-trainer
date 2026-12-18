@@ -10,6 +10,7 @@ import {
   unitSeconds,
 } from "./morse.js";
 import { decodePcm16Wav, TONE_AMPLITUDE, TONE_FADE_SECONDS } from "./wav.js";
+import { DEFAULT_VOICE_ID, speechFile, voiceById } from "./voices.js";
 
 export function createPlayer({ fetchImpl = globalThis.fetch.bind(globalThis) } = {}) {
   let context = null;
@@ -48,27 +49,33 @@ export function createPlayer({ fetchImpl = globalThis.fetch.bind(globalThis) } =
     return context;
   }
 
-  async function speechSamples(character) {
-    const key = normalizeCharacter(character);
+  function cacheKey(character, voiceId) {
+    return `${voiceById(voiceId).id}:${normalizeCharacter(character)}`;
+  }
+
+  async function speechSamples(character, voiceId = DEFAULT_VOICE_ID) {
+    const key = cacheKey(character, voiceId);
     if (samplesCache.has(key)) return samplesCache.get(key);
-    const response = await fetchImpl(`audio/speech/${key}.wav`);
+    const voice = voiceById(voiceId);
+    const letter = normalizeCharacter(character);
+    const response = await fetchImpl(speechFile(voice.id, letter));
     if (!response.ok) {
-      throw new Error(`The spoken name for ${key} could not be loaded.`);
+      throw new Error(`The spoken name for ${letter} (${voice.label}) could not be loaded.`);
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
     const decoded = decodePcm16Wav(bytes);
     if (decoded.sampleRate !== SAMPLE_RATE) {
-      throw new Error(`Spoken audio for ${key} is not ${SAMPLE_RATE} Hz.`);
+      throw new Error(`Spoken audio for ${letter} is not ${SAMPLE_RATE} Hz.`);
     }
     samplesCache.set(key, decoded.samples);
     bytesCache.set(key, bytes);
     return decoded.samples;
   }
 
-  async function speechBuffer(character, ctx) {
-    const key = normalizeCharacter(character);
+  async function speechBuffer(character, ctx, voiceId = DEFAULT_VOICE_ID) {
+    const key = cacheKey(character, voiceId);
     if (bufferCache.has(key)) return bufferCache.get(key);
-    await speechSamples(key);
+    await speechSamples(character, voiceId);
     const bytes = bytesCache.get(key);
     const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
     const buffer = await ctx.decodeAudioData(copy);
@@ -108,9 +115,10 @@ export function createPlayer({ fetchImpl = globalThis.fetch.bind(globalThis) } =
     const myToken = stop();
     const ctx = audioContext();
     const keys = characters.map((character) => normalizeCharacter(character));
+    const voiceId = settings.voice;
     const buffers = [];
     for (const key of keys) {
-      buffers.push(await speechBuffer(key, ctx));
+      buffers.push(await speechBuffer(key, ctx, voiceId));
       if (myToken !== token) return;
     }
     const single = keys.length === 1;
@@ -188,10 +196,10 @@ export function createPlayer({ fetchImpl = globalThis.fetch.bind(globalThis) } =
     watch(myToken, ctx, cursor, () => hooks.onEnd?.());
   }
 
-  async function playSpeech(character, hooks = {}) {
+  async function playSpeech(character, voiceId = DEFAULT_VOICE_ID, hooks = {}) {
     const myToken = stop();
     const ctx = audioContext();
-    const buffer = await speechBuffer(normalizeCharacter(character), ctx);
+    const buffer = await speechBuffer(character, ctx, voiceId);
     if (myToken !== token) return;
     if (resumePromise) await resumePromise;
     if (ctx.state === "suspended") await ctx.resume();

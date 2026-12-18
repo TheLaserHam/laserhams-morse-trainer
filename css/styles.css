@@ -387,6 +387,12 @@ select {
 
 .sequences { display: grid; gap: 0.8rem; }
 
+.voice-pack { margin-top: 1.25rem; }
+
+.voice-pack h4 { margin: 0.8rem 0 0.2rem; font-size: 1rem; }
+
+#voice { width: 100%; max-width: 24rem; }
+
 .sequences li {
   border: 1px solid var(--line);
   background: var(--card);

@@ -16,6 +16,7 @@ import { createPlayer } from "./player.js";
 import { recordAttempt, sanitizeState, STORAGE_KEY, textScale } from "./progress.js";
 import { TEST_LENGTH, answersMatch, emptyTest, gradeAnswer, pickTestCharacter } from "./scoring.js";
 import { encodePcm16Wav, renderNamedCharacter, renderNamedSequence } from "./wav.js";
+import { VOICES, voiceById } from "./voices.js";
 
 const player = createPlayer();
 const els = Object.fromEntries(
@@ -50,6 +51,9 @@ const els = Object.fromEntries(
     "frequency-value",
     "gap",
     "gap-value",
+    "voice",
+    "voice-detail",
+    "voice-downloads",
     "text-dec",
     "text-inc",
     "text-value",
@@ -62,8 +66,6 @@ const els = Object.fromEntries(
     "sequence-download",
     "sequence-transcript",
     "download-current",
-    "character-files",
-    "sequence-files",
     "status",
     "keyboard-help",
   ].map((id) => [id, document.getElementById(id)]),
@@ -130,6 +132,13 @@ function bind() {
   els.wpm.addEventListener("input", () => updateSound("wpm", Number(els.wpm.value)));
   els.frequency.addEventListener("input", () => updateSound("frequency", Number(els.frequency.value)));
   els.gap.addEventListener("input", () => updateSound("gap", Number(els.gap.value)));
+  els.voice.addEventListener("change", () => {
+    state.settings.voice = els.voice.value;
+    state.settings = sanitizeState(state).settings;
+    persist();
+    applySettings();
+    populateDownloads();
+  });
   els["text-dec"].addEventListener("click", () => adjustText(-1));
   els["text-inc"].addEventListener("click", () => adjustText(1));
   els["clear-progress"].addEventListener("click", clearProgress);
@@ -181,6 +190,9 @@ function applySettings() {
   els.frequency.value = String(settings.frequency);
   els.gap.value = String(settings.gap);
   els["sequence-length"].value = String(settings.sequenceLength);
+  els.voice.value = settings.voice;
+  const selectedVoice = voiceById(settings.voice);
+  els["voice-detail"].textContent = `${selectedVoice.detail} Engine: ${selectedVoice.engine}. Engine license: ${selectedVoice.license}. The recording is CC BY 4.0.`;
   document.documentElement.dataset.text = String(settings.textSizeIndex);
   const dit = Math.round(unitMilliseconds(settings.wpm));
   els["wpm-value"].textContent = `${settings.wpm} WPM · ${dit} ms dit`;
@@ -504,7 +516,8 @@ function sameSettings(sequence) {
     saved.frequency === current.frequency &&
     saved.gap === current.gap &&
     saved.sequenceLength === current.sequenceLength &&
-    saved.kochCount === current.kochCount
+    saved.kochCount === current.kochCount &&
+    saved.voice === current.voice
   );
 }
 
@@ -522,7 +535,7 @@ function makeSequence() {
 async function downloadCurrent() {
   try {
     const settings = state.settings;
-    const samples = await player.speechSamples(current);
+    const samples = await player.speechSamples(current, settings.voice);
     const audio = renderNamedCharacter({
       character: current,
       wpm: settings.wpm,
@@ -549,7 +562,7 @@ async function downloadSequence() {
     const sequence = lastSequence;
     const cache = new Map();
     for (const character of new Set(sequence.characters)) {
-      cache.set(character, await player.speechSamples(character));
+      cache.set(character, await player.speechSamples(character, sequence.settings.voice));
     }
     const audio = renderNamedSequence({
       characters: sequence.characters,
@@ -569,7 +582,7 @@ async function downloadSequence() {
 }
 
 function downloadStem(name, settings) {
-  return `laserham-${name}-${settings.wpm}wpm-${settings.frequency}hz-${settings.gap.toFixed(1)}s`;
+  return `laserham-${settings.voice}-${name}-${settings.wpm}wpm-${settings.frequency}hz-${settings.gap.toFixed(1)}s`;
 }
 
 function downloadBlob(filename, blob) {
@@ -585,39 +598,55 @@ function downloadBlob(filename, blob) {
 }
 
 function populateDownloads() {
-  els["character-files"].replaceChildren(
-    ...CHARACTERS.map((character) => {
+  const root = els["voice-downloads"];
+  root.replaceChildren();
+  for (const voice of VOICES) {
+    const section = document.createElement("section");
+    section.className = "voice-pack";
+    const title = document.createElement("h3");
+    title.textContent = voice.label;
+    const detail = document.createElement("p");
+    detail.textContent = `${voice.detail} These files use this voice.`;
+    const charactersHeading = document.createElement("h4");
+    charactersHeading.textContent = "Characters";
+    const files = document.createElement("ul");
+    files.className = "files";
+    for (const character of CHARACTERS) {
       const item = document.createElement("li");
       const link = document.createElement("a");
-      link.href = `audio/characters/${character}.wav`;
-      link.download = `laserham-${character}.wav`;
+      link.href = `${voice.directory}/characters/${character}.wav`;
+      link.download = `laserham-${voice.id}-${character}.wav`;
       link.textContent = character;
       item.append(link);
-      return item;
-    }),
-  );
-  els["sequence-files"].replaceChildren(
-    ...PRACTICE_SEQUENCES.map((sequence) => {
+      files.append(item);
+    }
+    const sequencesHeading = document.createElement("h4");
+    sequencesHeading.textContent = "Practice sequences";
+    const sequences = document.createElement("ul");
+    sequences.className = "sequences";
+    for (const sequence of PRACTICE_SEQUENCES) {
       const item = document.createElement("li");
-      const title = document.createElement("h3");
-      title.textContent = sequence.title;
+      const heading = document.createElement("h3");
+      heading.textContent = sequence.title;
       const description = document.createElement("p");
       description.textContent = `${sequence.description} ${sequence.length} characters.`;
       const audio = document.createElement("a");
-      audio.href = `audio/sequences/${sequence.id}.wav`;
+      audio.href = `${voice.directory}/sequences/${sequence.id}.wav`;
       audio.download = "";
       audio.textContent = "Audio";
       const transcript = document.createElement("a");
-      transcript.href = `audio/sequences/${sequence.id}.txt`;
+      transcript.href = `${voice.directory}/sequences/${sequence.id}.txt`;
       transcript.download = "";
       transcript.textContent = "Transcript";
       const links = document.createElement("p");
       links.className = "link-row";
       links.append(audio, transcript);
-      item.append(title, description, links);
-      return item;
-    }),
-  );
+      item.append(heading, description, links);
+      sequences.append(item);
+    }
+    section.append(title, detail, charactersHeading, files, sequencesHeading, sequences);
+    root.append(section);
+  }
 }
 
 function formatGap(gap) {
@@ -754,7 +783,7 @@ async function playTestSpeech() {
     void beginQuestion();
   };
   try {
-    await player.playSpeech(prompt, { onEnd: advance });
+    await player.playSpeech(prompt, state.settings.voice, { onEnd: advance });
   } catch (error) {
     if (id !== playId) return;
     playing = false;

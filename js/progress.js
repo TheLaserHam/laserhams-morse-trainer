@@ -9,6 +9,7 @@ import {
   normalizeCharacter,
 } from "./morse.js";
 import { TEST_LENGTH, emptyTest } from "./scoring.js";
+import { DEFAULT_VOICE_ID, isKnownVoice } from "./voices.js";
 
 export const STORAGE_KEY = "laserham-morse-trainer.v1";
 
@@ -32,6 +33,7 @@ export function defaultSettings() {
     kochCount: 2,
     mode: "listen",
     sequenceLength: 20,
+    voice: DEFAULT_VOICE_ID,
   };
 }
 
@@ -62,7 +64,8 @@ export function sanitizeSettings(input) {
   const sequenceLength = SEQUENCE_LENGTHS.includes(source.sequenceLength)
     ? source.sequenceLength
     : fallback.sequenceLength;
-  return { wpm, frequency, gap, textSizeIndex, kochCount, mode, sequenceLength };
+  const voice = isKnownVoice(source.voice) ? source.voice : fallback.voice;
+  return { wpm, frequency, gap, textSizeIndex, kochCount, mode, sequenceLength, voice };
 }
 
 function sanitizeCount(value) {

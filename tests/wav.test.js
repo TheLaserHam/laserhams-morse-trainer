@@ -7,6 +7,9 @@ import {
   renderMorse,
   renderNamedCharacter,
   renderNamedSequence,
+  resampleLinear,
+  rms,
+  scaleToRms,
   trimSilence,
 } from "../js/wav.js";
 
@@ -109,6 +112,20 @@ test("WAV files round-trip as mono 16-bit PCM", () => {
   assert.ok(Math.abs(decoded.samples[2] + 0.5) < 0.001);
   assert.ok(decoded.samples[3] > 0.99);
   assert.ok(decoded.samples[4] < -0.99);
+});
+
+test("resampling keeps a steady tone and loudness matching does not clip", () => {
+  const source = new Float32Array(24000);
+  source.fill(0.2);
+  const resampled = resampleLinear(source, 24000, 22050);
+  assert.equal(resampled.length, 22050);
+  assert.ok(Math.abs(resampled[100] - 0.2) < 1e-6);
+  const quiet = new Float32Array([0.1, -0.1, 0.1, -0.1]);
+  const matched = scaleToRms(quiet, rms(source));
+  let peak = 0;
+  for (const sample of matched) peak = Math.max(peak, Math.abs(sample));
+  assert.ok(peak <= 0.95);
+  assert.ok(Math.abs(rms(matched) - rms(source)) < 1e-6);
 });
 
 test("the WAV reader rejects a file that is not mono 16-bit PCM", () => {
