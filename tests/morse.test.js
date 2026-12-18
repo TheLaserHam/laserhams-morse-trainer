@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  CHARACTERS,
+  DIGITS,
+  KOCH_ORDER,
+  LETTERS,
+  MORSE,
+  SPOKEN_NAMES,
+  eventSamples,
+  morseDurationSeconds,
+  morseEvents,
+  patternMarks,
+  patternUnits,
+  patternWords,
+  totalUnits,
+  unitMilliseconds,
+  unitSeconds,
+} from "../js/morse.js";
+
+const PATTERNS = {
+  A: [".-", 5],
+  B: ["-...", 9],
+  C: ["-.-.", 11],
+  D: ["-..", 7],
+  E: [".", 1],
+  F: ["..-.", 9],
+  G: ["--.", 9],
+  H: ["....", 7],
+  I: ["..", 3],
+  J: [".---", 13],
+  K: ["-.-", 9],
+  L: [".-..", 9],
+  M: ["--", 7],
+  N: ["-.", 5],
+  O: ["---", 11],
+  P: [".--.", 11],
+  Q: ["--.-", 13],
+  R: [".-.", 7],
+  S: ["...", 5],
+  T: ["-", 3],
+  U: ["..-", 7],
+  V: ["...-", 9],
+  W: [".--", 9],
+  X: ["-..-", 11],
+  Y: ["-.--", 13],
+  Z: ["--..", 11],
+  0: ["-----", 19],
+  1: [".----", 17],
+  2: ["..---", 15],
+  3: ["...--", 13],
+  4: ["....-", 11],
+  5: [".....", 9],
+  6: ["-....", 11],
+  7: ["--...", 13],
+  8: ["---..", 15],
+  9: ["----.", 17],
+};
+
+function unitsFromPattern(pattern) {
+  let units = 0;
+  for (let i = 0; i < pattern.length; i += 1) {
+    if (i > 0) units += 1;
+    units += pattern[i] === "." ? 1 : 3;
+  }
+  return units;
+}
+
+test("every letter and digit has the International Morse pattern and unit length", () => {
+  assert.deepEqual(Object.keys(PATTERNS).sort(), [...CHARACTERS].sort());
+  for (const [character, [pattern, units]] of Object.entries(PATTERNS)) {
+    assert.equal(MORSE[character], pattern);
+    assert.equal(unitsFromPattern(pattern), units);
+    assert.equal(patternUnits(character), units);
+    assert.equal(patternUnits(character.toLowerCase()), units);
+  }
+});
+
+test("dit is 1 unit, dah is 3, and the gap inside a character is 1", () => {
+  assert.deepEqual(
+    morseEvents("C").map((item) => [item.kind, item.units]),
+    [
+      ["dah", 3],
+      ["element-gap", 1],
+      ["dit", 1],
+      ["element-gap", 1],
+      ["dah", 3],
+      ["element-gap", 1],
+      ["dit", 1],
+    ],
+  );
+  assert.deepEqual(morseEvents("E"), [{ kind: "dit", units: 1 }]);
+  assert.deepEqual(morseEvents("T"), [{ kind: "dah", units: 3 }]);
+});
+
+test("gaps between characters are 3 units and word gaps are 7, including a trailing word space", () => {
+  assert.equal(totalUnits("PARIS "), 50);
+  assert.equal(totalUnits("paris "), 50);
+  assert.equal(totalUnits("PARIS"), 43);
+  assert.equal(totalUnits("AB"), 17);
+  assert.equal(totalUnits("A B"), 21);
+  assert.equal(totalUnits("A  B"), 21);
+  assert.equal(totalUnits(" E"), 1);
+  assert.equal(totalUnits("SOS"), 27);
+  assert.equal(totalUnits(""), 0);
+  assert.equal(totalUnits("   "), 0);
+
+  const paris = morseEvents("PARIS ");
+  assert.equal(paris.filter((item) => item.kind === "char-gap").length, 4);
+  assert.equal(paris.filter((item) => item.kind === "word-gap").length, 1);
+  assert.equal(paris.at(-1).kind, "word-gap");
+  assert.equal(paris.at(-1).units, 7);
+  assert.equal(morseEvents("AB").some((item) => item.kind === "word-gap"), false);
+});
+
+test("words per minute use the PARIS standard of 50 units", () => {
+  assert.ok(Math.abs(unitSeconds(1) - 1.2) < 1e-12);
+  assert.ok(Math.abs(unitSeconds(20) - 0.06) < 1e-12);
+  assert.ok(Math.abs(unitMilliseconds(20) - 60) < 1e-9);
+  assert.ok(Math.abs(unitMilliseconds(15) - 80) < 1e-9);
+  assert.ok(Math.abs(morseDurationSeconds("PARIS ", 20) - 3) < 1e-9);
+  assert.ok(Math.abs(morseDurationSeconds("PARIS ", 1) - 60) < 1e-9);
+  assert.ok(Math.abs(morseDurationSeconds("E", 20) - 0.06) < 1e-12);
+  assert.equal(eventSamples(1, 20, 22050), 1323);
+  assert.equal(eventSamples(50, 20, 22050), 66150);
+  assert.equal(eventSamples(1, 15, 22050), 1764);
+});
+
+test("timing rejects bad input", () => {
+  assert.throws(() => morseEvents("A?"), /Unsupported character/);
+  assert.throws(() => morseEvents(null), /string/);
+  assert.throws(() => unitSeconds(0), /positive/);
+  assert.throws(() => unitSeconds(-5), /positive/);
+  assert.throws(() => unitSeconds(Number.NaN), /positive/);
+  assert.throws(() => unitSeconds(Number.POSITIVE_INFINITY), /positive/);
+  assert.throws(() => eventSamples(1.5, 20, 22050), /integer/);
+});
+
+test("pattern text uses dit and dah names", () => {
+  assert.equal(patternMarks("K"), "− · −");
+  assert.equal(patternWords("K"), "dah dit dah");
+  assert.equal(patternWords("e"), "dit");
+});
+
+test("spoken names cover every character once", () => {
+  assert.deepEqual(Object.keys(SPOKEN_NAMES).sort(), [...CHARACTERS].sort());
+  for (const name of Object.values(SPOKEN_NAMES)) {
+    assert.match(name, /^[a-z]+(?:-[a-z]+)?$/);
+  }
+  assert.equal(SPOKEN_NAMES.Z, "zee");
+  assert.equal(SPOKEN_NAMES[0], "zero");
+});
+
+test("the character set is A to Z and 0 to 9", () => {
+  assert.equal(LETTERS.length, 26);
+  assert.equal(DIGITS.length, 10);
+  assert.equal(CHARACTERS.length, 36);
+  assert.deepEqual([...KOCH_ORDER].sort(), [...CHARACTERS].sort());
+});

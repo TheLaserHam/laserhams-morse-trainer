@@ -1,0 +1,427 @@
+{
+  "license": "CC-BY-4.0",
+  "attribution": "LaserHam’s Morse Trainer by TheLaserHam. Spoken names synthesized with eSpeak NG.",
+  "voice": {
+    "engine": "eSpeak NG",
+    "version": "eSpeak NG text-to-speech: 1.51  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data",
+    "package": "espeak-ng 1.51+dfsg-12build1",
+    "id": "en-us",
+    "name": "English (America)",
+    "voiceFile": "gmw/en-US",
+    "gender": "male",
+    "license": "GPL-3.0-or-later",
+    "arguments": [
+      "-v",
+      "en-us",
+      "-s",
+      "145",
+      "-p",
+      "42",
+      "-a",
+      "110"
+    ],
+    "spokenNames": {
+      "0": "zero",
+      "1": "one",
+      "2": "two",
+      "3": "three",
+      "4": "four",
+      "5": "five",
+      "6": "six",
+      "7": "seven",
+      "8": "eight",
+      "9": "nine",
+      "A": "ay",
+      "B": "bee",
+      "C": "see",
+      "D": "dee",
+      "E": "ee",
+      "F": "ef",
+      "G": "jee",
+      "H": "aitch",
+      "I": "eye",
+      "J": "jay",
+      "K": "kay",
+      "L": "ell",
+      "M": "em",
+      "N": "en",
+      "O": "oh",
+      "P": "pee",
+      "Q": "cue",
+      "R": "are",
+      "S": "ess",
+      "T": "tee",
+      "U": "you",
+      "V": "vee",
+      "W": "double-you",
+      "X": "ex",
+      "Y": "why",
+      "Z": "zee"
+    },
+    "outputLicense": "CC-BY-4.0"
+  },
+  "defaults": {
+    "wpm": 20,
+    "frequencyHz": 600,
+    "gapSeconds": 0.3,
+    "tailSeconds": 0.75,
+    "endSeconds": 0.2,
+    "sampleRate": 22050
+  },
+  "characters": [
+    {
+      "character": "A",
+      "pattern": ".-",
+      "spoken": "ay",
+      "speech": "audio/speech/A.wav",
+      "mix": "audio/characters/A.wav"
+    },
+    {
+      "character": "B",
+      "pattern": "-...",
+      "spoken": "bee",
+      "speech": "audio/speech/B.wav",
+      "mix": "audio/characters/B.wav"
+    },
+    {
+      "character": "C",
+      "pattern": "-.-.",
+      "spoken": "see",
+      "speech": "audio/speech/C.wav",
+      "mix": "audio/characters/C.wav"
+    },
+    {
+      "character": "D",
+      "pattern": "-..",
+      "spoken": "dee",
+      "speech": "audio/speech/D.wav",
+      "mix": "audio/characters/D.wav"
+    },
+    {
+      "character": "E",
+      "pattern": ".",
+      "spoken": "ee",
+      "speech": "audio/speech/E.wav",
+      "mix": "audio/characters/E.wav"
+    },
+    {
+      "character": "F",
+      "pattern": "..-.",
+      "spoken": "ef",
+      "speech": "audio/speech/F.wav",
+      "mix": "audio/characters/F.wav"
+    },
+    {
+      "character": "G",
+      "pattern": "--.",
+      "spoken": "jee",
+      "speech": "audio/speech/G.wav",
+      "mix": "audio/characters/G.wav"
+    },
+    {
+      "character": "H",
+      "pattern": "....",
+      "spoken": "aitch",
+      "speech": "audio/speech/H.wav",
+      "mix": "audio/characters/H.wav"
+    },
+    {
+      "character": "I",
+      "pattern": "..",
+      "spoken": "eye",
+      "speech": "audio/speech/I.wav",
+      "mix": "audio/characters/I.wav"
+    },
+    {
+      "character": "J",
+      "pattern": ".---",
+      "spoken": "jay",
+      "speech": "audio/speech/J.wav",
+      "mix": "audio/characters/J.wav"
+    },
+    {
+      "character": "K",
+      "pattern": "-.-",
+      "spoken": "kay",
+      "speech": "audio/speech/K.wav",
+      "mix": "audio/characters/K.wav"
+    },
+    {
+      "character": "L",
+      "pattern": ".-..",
+      "spoken": "ell",
+      "speech": "audio/speech/L.wav",
+      "mix": "audio/characters/L.wav"
+    },
+    {
+      "character": "M",
+      "pattern": "--",
+      "spoken": "em",
+      "speech": "audio/speech/M.wav",
+      "mix": "audio/characters/M.wav"
+    },
+    {
+      "character": "N",
+      "pattern": "-.",
+      "spoken": "en",
+      "speech": "audio/speech/N.wav",
+      "mix": "audio/characters/N.wav"
+    },
+    {
+      "character": "O",
+      "pattern": "---",
+      "spoken": "oh",
+      "speech": "audio/speech/O.wav",
+      "mix": "audio/characters/O.wav"
+    },
+    {
+      "character": "P",
+      "pattern": ".--.",
+      "spoken": "pee",
+      "speech": "audio/speech/P.wav",
+      "mix": "audio/characters/P.wav"
+    },
+    {
+      "character": "Q",
+      "pattern": "--.-",
+      "spoken": "cue",
+      "speech": "audio/speech/Q.wav",
+      "mix": "audio/characters/Q.wav"
+    },
+    {
+      "character": "R",
+      "pattern": ".-.",
+      "spoken": "are",
+      "speech": "audio/speech/R.wav",
+      "mix": "audio/characters/R.wav"
+    },
+    {
+      "character": "S",
+      "pattern": "...",
+      "spoken": "ess",
+      "speech": "audio/speech/S.wav",
+      "mix": "audio/characters/S.wav"
+    },
+    {
+      "character": "T",
+      "pattern": "-",
+      "spoken": "tee",
+      "speech": "audio/speech/T.wav",
+      "mix": "audio/characters/T.wav"
+    },
+    {
+      "character": "U",
+      "pattern": "..-",
+      "spoken": "you",
+      "speech": "audio/speech/U.wav",
+      "mix": "audio/characters/U.wav"
+    },
+    {
+      "character": "V",
+      "pattern": "...-",
+      "spoken": "vee",
+      "speech": "audio/speech/V.wav",
+      "mix": "audio/characters/V.wav"
+    },
+    {
+      "character": "W",
+      "pattern": ".--",
+      "spoken": "double-you",
+      "speech": "audio/speech/W.wav",
+      "mix": "audio/characters/W.wav"
+    },
+    {
+      "character": "X",
+      "pattern": "-..-",
+      "spoken": "ex",
+      "speech": "audio/speech/X.wav",
+      "mix": "audio/characters/X.wav"
+    },
+    {
+      "character": "Y",
+      "pattern": "-.--",
+      "spoken": "why",
+      "speech": "audio/speech/Y.wav",
+      "mix": "audio/characters/Y.wav"
+    },
+    {
+      "character": "Z",
+      "pattern": "--..",
+      "spoken": "zee",
+      "speech": "audio/speech/Z.wav",
+      "mix": "audio/characters/Z.wav"
+    },
+    {
+      "character": "0",
+      "pattern": "-----",
+      "spoken": "zero",
+      "speech": "audio/speech/0.wav",
+      "mix": "audio/characters/0.wav"
+    },
+    {
+      "character": "1",
+      "pattern": ".----",
+      "spoken": "one",
+      "speech": "audio/speech/1.wav",
+      "mix": "audio/characters/1.wav"
+    },
+    {
+      "character": "2",
+      "pattern": "..---",
+      "spoken": "two",
+      "speech": "audio/speech/2.wav",
+      "mix": "audio/characters/2.wav"
+    },
+    {
+      "character": "3",
+      "pattern": "...--",
+      "spoken": "three",
+      "speech": "audio/speech/3.wav",
+      "mix": "audio/characters/3.wav"
+    },
+    {
+      "character": "4",
+      "pattern": "....-",
+      "spoken": "four",
+      "speech": "audio/speech/4.wav",
+      "mix": "audio/characters/4.wav"
+    },
+    {
+      "character": "5",
+      "pattern": ".....",
+      "spoken": "five",
+      "speech": "audio/speech/5.wav",
+      "mix": "audio/characters/5.wav"
+    },
+    {
+      "character": "6",
+      "pattern": "-....",
+      "spoken": "six",
+      "speech": "audio/speech/6.wav",
+      "mix": "audio/characters/6.wav"
+    },
+    {
+      "character": "7",
+      "pattern": "--...",
+      "spoken": "seven",
+      "speech": "audio/speech/7.wav",
+      "mix": "audio/characters/7.wav"
+    },
+    {
+      "character": "8",
+      "pattern": "---..",
+      "spoken": "eight",
+      "speech": "audio/speech/8.wav",
+      "mix": "audio/characters/8.wav"
+    },
+    {
+      "character": "9",
+      "pattern": "----.",
+      "spoken": "nine",
+      "speech": "audio/speech/9.wav",
+      "mix": "audio/characters/9.wav"
+    }
+  ],
+  "sequences": [
+    {
+      "id": "koch-start",
+      "title": "Koch start: K and M",
+      "description": "Random groups using only the first two Koch characters.",
+      "file": "audio/sequences/koch-start.wav",
+      "transcript": "audio/sequences/koch-start.txt",
+      "seed": "laserham-koch-start",
+      "alphabet": [
+        "K",
+        "M"
+      ],
+      "length": 20,
+      "groupSize": 5,
+      "text": "MKKMMMMMMKMKKMKMKKMM",
+      "groupedText": "MKKMM MMMMK MKKMK MKKMM"
+    },
+    {
+      "id": "koch-six",
+      "title": "First six Koch characters",
+      "description": "K, M, R, S, U, and A.",
+      "file": "audio/sequences/koch-six.wav",
+      "transcript": "audio/sequences/koch-six.txt",
+      "seed": "laserham-koch-six",
+      "alphabet": [
+        "K",
+        "M",
+        "R",
+        "S",
+        "U",
+        "A"
+      ],
+      "length": 30,
+      "groupSize": 5,
+      "text": "USMAMRUAUSMSRRKASURMKSUUMUKUMS",
+      "groupedText": "USMAM RUAUS MSRRK ASURM KSUUM UKUMS"
+    },
+    {
+      "id": "letters",
+      "title": "Letters A to Z",
+      "description": "Random groups from the full alphabet.",
+      "file": "audio/sequences/letters.wav",
+      "transcript": "audio/sequences/letters.txt",
+      "seed": "laserham-letters",
+      "alphabet": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "K",
+        "L",
+        "M",
+        "N",
+        "O",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "U",
+        "V",
+        "W",
+        "X",
+        "Y",
+        "Z"
+      ],
+      "length": 30,
+      "groupSize": 5,
+      "text": "VJDOAHKRTWKZGQPKNEUZMOODHWEKJD",
+      "groupedText": "VJDOA HKRTW KZGQP KNEUZ MOODH WEKJD"
+    },
+    {
+      "id": "digits",
+      "title": "Digits 0 to 9",
+      "description": "Random groups from the digits.",
+      "file": "audio/sequences/digits.wav",
+      "transcript": "audio/sequences/digits.txt",
+      "seed": "laserham-digits",
+      "alphabet": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "length": 20,
+      "groupSize": 5,
+      "text": "98703213102052852919",
+      "groupedText": "98703 21310 20528 52919"
+    }
+  ]
+}

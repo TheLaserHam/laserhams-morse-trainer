@@ -1,0 +1,14 @@
+{
+  "name": "laserhams-morse-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Learn International Morse by hearing each character and then its spoken name.",
+  "scripts": {
+    "test": "node --test",
+    "generate-audio": "node scripts/generate-audio.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
