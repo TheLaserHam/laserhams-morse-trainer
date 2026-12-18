@@ -160,7 +160,8 @@ test("spoken names cover every character once", () => {
   assert.equal(kokoroSpokenText("af_heart", "k"), "[kay](/keɪ/)");
   assert.equal(kokoroSpokenText("af_heart", "A"), "[ay](/ˈeɪ/)");
   assert.equal(kokoroSpokenText("af_heart", "a"), "[ay](/ˈeɪ/)");
-  assert.equal(kokoroSpokenText("am_michael", "A"), "ay");
+  assert.equal(kokoroSpokenText("am_michael", "A"), "[ay](/ˈeɪ/)");
+  assert.equal(kokoroSpokenText("am_michael", "a"), "[ay](/ˈeɪ/)");
   assert.equal(kokoroSpokenText("af_heart", "I"), "eye");
   assert.equal(SPOKEN_NAMES.K, "kay");
   assert.equal(SPOKEN_NAMES.A, "ay");
