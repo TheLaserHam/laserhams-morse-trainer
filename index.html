@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-text="1">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Learn International Morse code by hearing each character and then its spoken name.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <title>LaserHam’s Morse Trainer</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <a class="skip" href="#player">Skip to the player</a>
+    <div class="wrap">
+      <header class="banner">
+        <img src="favicon.svg" width="48" height="48" alt="">
+        <div>
+          <h1>LaserHam’s Morse Trainer</h1>
+          <p class="lede">Hear each Morse character, then its spoken name.</p>
+        </div>
+      </header>
+
+      <noscript>
+        <p class="notice">Sound needs JavaScript. You can still use the audio files in the <code>audio</code> folder. They are licensed under CC BY 4.0.</p>
+      </noscript>
+
+      <section aria-labelledby="method-heading">
+        <h2 id="method-heading">How to learn</h2>
+        <ol class="steps">
+          <li>Press Play. You hear the Morse sound of one character.</li>
+          <li>The spoken name follows. Start with a short gap. Lengthen it when you want to name the character before you hear the answer.</li>
+          <li>Begin with K and M. Add the next character when you know the ones already in the lesson.</li>
+        </ol>
+        <p>Nothing you do here is sent anywhere. Scores and settings stay in this browser.</p>
+      </section>
+
+      <section id="player" aria-labelledby="player-heading">
+        <h2 id="player-heading">Player</h2>
+        <div class="modes" role="group" aria-label="Mode">
+          <button type="button" id="mode-listen" aria-pressed="true">Listen</button>
+          <button type="button" id="mode-practice" aria-pressed="false">Practice</button>
+        </div>
+        <p class="help" id="mode-help">Listen keeps the character on screen. Practice hides it until the name is spoken.</p>
+
+        <div class="lesson">
+          <div class="control-label">
+            <label for="koch-count">Characters in this lesson</label>
+            <span id="koch-readout">2 of 36</span>
+          </div>
+          <div class="stepper">
+            <button type="button" id="koch-dec" aria-label="Fewer characters">−</button>
+            <input id="koch-count" type="range" min="1" max="36" step="1" value="2">
+            <button type="button" id="koch-inc" aria-label="Add the next character">+</button>
+          </div>
+          <ul id="koch-set" class="set" aria-label="Characters in this lesson"></ul>
+          <p id="koch-next" class="help">Next new character: R.</p>
+        </div>
+
+        <div id="character-card" class="card" data-revealed="true" aria-label="Letter K. dah dit dah">
+          <p id="character-kind" class="kind">Letter</p>
+          <p id="character-glyph" class="glyph">K</p>
+          <p id="character-pattern" class="pattern">− · −</p>
+          <p id="session-label" class="session"></p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="play" id="play-button">Play</button>
+          <button type="button" class="secondary" id="next-button">Next</button>
+          <button type="button" class="secondary" id="download-current">Download this sound</button>
+        </div>
+        <div id="score-row" class="actions" hidden>
+          <button type="button" class="knew" id="knew-button">I knew it</button>
+          <button type="button" class="missed" id="missed-button">Not yet</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">Ready.</p>
+        <p class="help">Keyboard: Space plays or stops. N plays the next character.</p>
+      </section>
+
+      <section aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Sound and text</h2>
+        <div class="control">
+          <div class="control-label">
+            <label for="wpm">Character speed</label>
+            <span id="wpm-value">20 WPM · 60 ms dit</span>
+          </div>
+          <input id="wpm" type="range" min="5" max="40" step="1" value="20">
+        </div>
+        <div class="control">
+          <div class="control-label">
+            <label for="frequency">Tone</label>
+            <span id="frequency-value">600 Hz</span>
+          </div>
+          <input id="frequency" type="range" min="400" max="1000" step="10" value="600">
+        </div>
+        <div class="control">
+          <div class="control-label">
+            <label for="gap">Gap before the name</label>
+            <span id="gap-value">0.3 seconds</span>
+          </div>
+          <input id="gap" type="range" min="0" max="5" step="0.1" value="0.3">
+          <p class="help">A short gap answers almost immediately. A longer gap gives you time to say the character first.</p>
+        </div>
+        <div class="control">
+          <div class="control-label">
+            <span id="text-label">Text size</span>
+            <span id="text-value">100%</span>
+          </div>
+          <div class="actions" role="group" aria-labelledby="text-label">
+            <button type="button" class="secondary" id="text-dec">Smaller text</button>
+            <button type="button" class="secondary" id="text-inc">Larger text</button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="progress-heading">
+        <h2 id="progress-heading">Progress</h2>
+        <p id="progress-summary">Nothing stored yet. Scores stay in this browser.</p>
+        <ul id="progress-list" class="progress"></ul>
+        <div class="actions">
+          <button type="button" class="secondary" id="clear-progress">Clear progress</button>
+          <button type="button" class="secondary" id="cancel-clear" hidden>Cancel</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="sequence-heading">
+        <h2 id="sequence-heading">Practice sequence</h2>
+        <p>A sequence plays characters from this lesson. Each one is Morse, the gap, then the spoken name.</p>
+        <div class="actions">
+          <label for="sequence-length">Length</label>
+          <select id="sequence-length">
+            <option value="10">10 characters</option>
+            <option value="20" selected>20 characters</option>
+            <option value="40">40 characters</option>
+          </select>
+          <button type="button" class="play" id="sequence-play">Play sequence</button>
+          <button type="button" class="secondary" id="sequence-download">Download sequence</button>
+        </div>
+        <p class="help">A custom download uses the speed, tone, and gap set above. The ready-made files below use 20 WPM, 600 Hz, and a 0.3 second gap.</p>
+        <details>
+          <summary>Transcript of the custom sequence</summary>
+          <pre id="sequence-transcript"></pre>
+        </details>
+      </section>
+
+      <section aria-labelledby="downloads-heading">
+        <h2 id="downloads-heading">Download audio</h2>
+        <p>These files use the same voice and the same Morse sounds as the trainer. Each character file is the Morse sound, a 0.3 second gap, then the spoken name. Practice sequences do that for a whole group, with a short pause after each name.</p>
+        <h3>Characters</h3>
+        <ul id="character-files" class="files"></ul>
+        <h3>Practice sequences</h3>
+        <ul id="sequence-files" class="sequences"></ul>
+      </section>
+
+      <section aria-labelledby="about-heading">
+        <h2 id="about-heading">Timing, privacy, and licenses</h2>
+        <p>International Morse: a dit is 1 unit, a dah is 3, and the gap inside a character is 1. Speed is the standard PARIS word, so 20 words per minute makes a dit 60 milliseconds. The tone in the page is a sine wave. The spoken names were synthesized once with eSpeak NG, English (America), voice <code>en-us</code>, and shipped as audio files so every device says them the same way.</p>
+        <p>There is no account, no analytics, and no third-party request. Progress is stored with <code>localStorage</code> in this browser only.</p>
+        <p>The code is <a href="LICENSE">MIT</a>. The audio is <a href="LICENSE-AUDIO">Creative Commons Attribution 4.0</a>. Attribution: “LaserHam’s Morse Trainer” by TheLaserHam, spoken with eSpeak NG.</p>
+        <details>
+          <summary>If sound does not play</summary>
+          <p>Open this folder with a local web server, then press Play. A <code>file://</code> page cannot load the scripts or the audio. From the project folder:</p>
+          <pre><code>python3 -m http.server 8000</code></pre>
+          <p>Then visit <code>http://localhost:8000</code>.</p>
+        </details>
+      </section>
+
+      <footer>
+        <p>LaserHam’s Morse Trainer. Code under the MIT License. Audio under CC BY 4.0.</p>
+      </footer>
+    </div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
