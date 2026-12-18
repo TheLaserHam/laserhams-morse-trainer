@@ -143,6 +143,8 @@ export function spokenName(character) {
  * am_michael says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose, the same input as af_heart's A.
  * af_heart says "kay" as kˈA, with a burst George heard as "tay". [kay](/keɪ/) is keɪ with no stress mark.
  * af_heart says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose.
+ * af_heart says "aitch" with an extra syllable. "aitch, okay" is the reading George chose, then trimmed.
+ * af_heart says "six" and "nine" with a trailing sound. "6." and "9." are the readings George chose.
  * eSpeak NG reads "ay" as ˈaɪ, the same sound as "eye". The spelling "eigh" is the ˈeɪ George chose.
  * Each override is one character of one voice.
  */
@@ -153,7 +155,10 @@ export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
   }),
   af_heart: Object.freeze({
     A: "[ay](/ˈeɪ/)",
+    H: "aitch, okay",
     K: "[kay](/keɪ/)",
+    6: "6.",
+    9: "9.",
   }),
 });
 
