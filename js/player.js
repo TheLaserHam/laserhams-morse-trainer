@@ -168,5 +168,54 @@ export function createPlayer({ fetchImpl = globalThis.fetch.bind(globalThis) } =
     hooks.onStart?.(timeline);
   }
 
-  return { playCharacters, stop, speechSamples };
+  async function playMorse(character, settings, hooks = {}) {
+    const myToken = stop();
+    const ctx = audioContext();
+    const key = normalizeCharacter(character);
+    if (resumePromise) await resumePromise;
+    if (ctx.state === "suspended") await ctx.resume();
+    if (myToken !== token) return;
+    const base = ctx.currentTime + 0.06;
+    let cursor = base;
+    for (const morseEvent of morseEvents(key)) {
+      const duration = morseEvent.units * unitSeconds(settings.wpm);
+      if (morseEvent.kind === "dit" || morseEvent.kind === "dah") {
+        scheduleTone(ctx, cursor, duration, settings.frequency);
+      }
+      cursor += duration;
+    }
+    hooks.onStart?.();
+    watch(myToken, ctx, cursor, () => hooks.onEnd?.());
+  }
+
+  async function playSpeech(character, hooks = {}) {
+    const myToken = stop();
+    const ctx = audioContext();
+    const buffer = await speechBuffer(normalizeCharacter(character), ctx);
+    if (myToken !== token) return;
+    if (resumePromise) await resumePromise;
+    if (ctx.state === "suspended") await ctx.resume();
+    if (myToken !== token) return;
+    const startAt = ctx.currentTime + 0.08;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(startAt);
+    nodes.push(source);
+    watch(myToken, ctx, startAt + buffer.duration, () => hooks.onEnd?.());
+  }
+
+  function watch(myToken, ctx, endAt, done) {
+    const step = () => {
+      if (myToken !== token) return;
+      if (ctx.currentTime + 0.03 >= endAt) {
+        done();
+        return;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  return { playCharacters, playMorse, playSpeech, stop, speechSamples };
 }

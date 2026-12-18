@@ -26,10 +26,11 @@ K M R S U A P T L O W I N J E F 0 Y V G 5 Q 9 Z H 3 8 B 4 2 7 C 1 D 6 X
 
 The app starts on K and M. The “+” button adds the next character in that list.
 
-There are two modes:
+There are three modes:
 
 - **Listen** leaves the letter or digit on screen while you hear it.
 - **Practice** hides it until the spoken name starts. You can then mark “I knew it” or “Not yet.”
+- **Test** hides it until you type a character. The spoken name plays only after you answer, so it does not give the answer away. A test is 50 characters from the current lesson. The score starts at zero, and a correct answer adds one. A wrong answer leaves the score unchanged. At the end you see the score out of 50. Uppercase and lowercase letters count as the same answer.
 
 ## Run the app locally
 

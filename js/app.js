@@ -14,6 +14,7 @@ import {
 } from "./morse.js";
 import { createPlayer } from "./player.js";
 import { recordAttempt, sanitizeState, STORAGE_KEY, textScale } from "./progress.js";
+import { TEST_LENGTH, answersMatch, emptyTest, gradeAnswer, pickTestCharacter } from "./scoring.js";
 import { encodePcm16Wav, renderNamedCharacter, renderNamedSequence } from "./wav.js";
 
 const player = createPlayer();
@@ -21,6 +22,8 @@ const els = Object.fromEntries(
   [
     "mode-listen",
     "mode-practice",
+    "mode-test",
+    "mode-help",
     "koch-count",
     "koch-dec",
     "koch-inc",
@@ -37,6 +40,10 @@ const els = Object.fromEntries(
     "score-row",
     "knew-button",
     "missed-button",
+    "test-panel",
+    "test-score",
+    "test-count",
+    "test-answer",
     "wpm",
     "wpm-value",
     "frequency",
@@ -58,6 +65,7 @@ const els = Object.fromEntries(
     "character-files",
     "sequence-files",
     "status",
+    "keyboard-help",
   ].map((id) => [id, document.getElementById(id)]),
 );
 
@@ -70,6 +78,8 @@ let playId = 0;
 let sequenceLabel = "";
 let clearArmed = false;
 let lastSequence = null;
+let testPhase = "idle";
+let testPrompt = "";
 
 init();
 
@@ -101,14 +111,20 @@ function persist() {
 function bind() {
   els["mode-listen"].addEventListener("click", () => setMode("listen"));
   els["mode-practice"].addEventListener("click", () => setMode("practice"));
+  els["mode-test"].addEventListener("click", () => setMode("test"));
   els["koch-count"].addEventListener("input", () => setKoch(Number(els["koch-count"].value)));
   els["koch-dec"].addEventListener("click", () => setKoch(state.settings.kochCount - 1));
   els["koch-inc"].addEventListener("click", () => setKoch(state.settings.kochCount + 1));
   els["play-button"].addEventListener("click", () => {
+    if (state.settings.mode === "test") {
+      void onTestPlay();
+      return;
+    }
     if (playing) stopPlayback("Stopped.");
     else void playCurrent();
   });
   els["next-button"].addEventListener("click", () => void playNext());
+  els["test-answer"].addEventListener("input", onTestInput);
   els["knew-button"].addEventListener("click", () => mark(true));
   els["missed-button"].addEventListener("click", () => mark(false));
   els.wpm.addEventListener("input", () => updateSound("wpm", Number(els.wpm.value)));
@@ -133,6 +149,15 @@ function bind() {
 }
 
 function onKeydown(event) {
+  if (state.settings.mode === "test") {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    if (event.target === els["test-answer"]) return;
+    if (testPhase === "question" && event.key.length === 1) {
+      event.preventDefault();
+      submitTestAnswer(event.key);
+    }
+    return;
+  }
   const tag = event.target?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -150,6 +175,7 @@ function applySettings() {
   const { settings } = state;
   els["mode-listen"].setAttribute("aria-pressed", String(settings.mode === "listen"));
   els["mode-practice"].setAttribute("aria-pressed", String(settings.mode === "practice"));
+  els["mode-test"].setAttribute("aria-pressed", String(settings.mode === "test"));
   els["koch-count"].value = String(settings.kochCount);
   els.wpm.value = String(settings.wpm);
   els.frequency.value = String(settings.frequency);
@@ -203,19 +229,57 @@ function render() {
   els["character-pattern"].textContent = show ? patternMarks(current) : "";
   els["session-label"].textContent = sequenceLabel;
 
-  els["play-button"].textContent = playing ? "Stop" : "Play";
-  els["play-button"].setAttribute("aria-label", playing ? "Stop audio" : "Play Morse, then the spoken name");
-  els["sequence-play"].disabled = playing;
-  const practice = state.settings.mode === "practice";
+  const mode = state.settings.mode;
+  const testing = mode === "test";
+  const practice = mode === "practice";
+  const showFinal = testing && state.test.finished;
+  if (showFinal) {
+    els["character-card"].dataset.revealed = "true";
+    els["character-kind"].textContent = "Final score";
+    els["character-glyph"].textContent = String(state.test.score);
+    els["character-glyph"].classList.remove("is-placeholder");
+    els["character-pattern"].textContent = "";
+    els["session-label"].textContent = `out of ${TEST_LENGTH}`;
+  } else if (testing && testPhase === "idle") {
+    els["character-glyph"].textContent = "Test";
+  }
+  els["session-label"].classList.toggle("is-correct", testing && testPhase === "feedback" && sequenceLabel === "Correct");
+  els["session-label"].classList.toggle("is-miss", testing && testPhase === "feedback" && sequenceLabel === "Not quite");
+  if (testing) {
+    const label = testPlayLabel();
+    els["play-button"].textContent = label;
+    els["play-button"].disabled = testPhase === "feedback";
+    els["play-button"].setAttribute("aria-label", label);
+  } else {
+    els["play-button"].disabled = false;
+    els["play-button"].textContent = playing ? "Stop" : "Play";
+    els["play-button"].setAttribute("aria-label", playing ? "Stop audio" : "Play Morse, then the spoken name");
+  }
+  els["next-button"].hidden = testing;
+  els["sequence-play"].disabled = playing || testing;
+  els["download-current"].disabled = testing && testPhase === "question";
   els["score-row"].hidden = !practice;
   els["knew-button"].disabled = !practice || !revealed;
   els["missed-button"].disabled = !practice || !revealed;
+  els["test-panel"].hidden = !testing;
+  els["test-score"].textContent = showFinal
+    ? `${state.test.score} out of ${TEST_LENGTH}`
+    : `Score ${state.test.score}`;
+  els["test-count"].textContent = testCountLabel();
+  els["test-answer"].disabled = !testing || !state.test.active || state.test.finished;
+  els["test-answer"].placeholder = testPhase === "question" ? "Type what you heard" : "Press Start test";
+  els["mode-help"].textContent = modeHelp(mode);
+  els["keyboard-help"].textContent = testing
+    ? "Type a letter or digit. Replay hears the Morse again without showing the answer."
+    : "Keyboard: Space plays or stops. N plays the next character.";
   const kind = DIGITS.includes(current) ? "Digit" : "Letter";
-  const cardLabel = show
-    ? `${sequenceLabel ? `${sequenceLabel}. ` : ""}${kind} ${current}. ${patternWords(current)}`
-    : sequenceLabel
-      ? `${sequenceLabel}. Listen`
-      : "Listen";
+  const cardLabel = showFinal
+    ? `Final score ${state.test.score} out of ${TEST_LENGTH}`
+    : show
+      ? `${sequenceLabel ? `${sequenceLabel}. ` : ""}${kind} ${current}. ${patternWords(current)}`
+      : sequenceLabel
+        ? `${sequenceLabel}. Listen`
+        : "Listen";
   els["character-card"].setAttribute("aria-label", cardLabel);
 
   renderProgress();
@@ -259,11 +323,21 @@ function renderProgress() {
 function setMode(mode) {
   disarmClear();
   haltAudio();
+  testPhase = "idle";
   state.settings.mode = mode;
   revealed = mode === "listen";
   persist();
   render();
-  setStatus(mode === "listen" ? "Listen mode. The character stays on screen." : "Practice mode. The character stays hidden until its name.");
+  if (mode === "test" && state.test.finished) {
+    setStatus(`Final score ${state.test.score} out of ${TEST_LENGTH}.`);
+    return;
+  }
+  const messages = {
+    listen: "Listen mode. The character stays on screen.",
+    practice: "Practice mode. The character stays hidden until its name.",
+    test: "Test mode. Type the character. The name is spoken after you answer.",
+  };
+  setStatus(messages[mode]);
 }
 
 function setKoch(count) {
@@ -276,6 +350,10 @@ function setKoch(count) {
   alphabet = kochAlphabet(next);
   if (grew || !alphabet.includes(current)) current = alphabet[alphabet.length - 1];
   revealed = state.settings.mode === "listen";
+  if (state.settings.mode === "test") {
+    testPhase = "idle";
+    revealed = false;
+  }
   persist();
   render();
   setStatus(
@@ -317,6 +395,9 @@ function clearProgress() {
     return;
   }
   state.progress = {};
+  state.test = emptyTest();
+  testPhase = "idle";
+  testPrompt = "";
   clearArmed = false;
   persist();
   render();
@@ -332,6 +413,7 @@ function haltAudio() {
   player.stop();
   playing = false;
   sequenceLabel = "";
+  if (testPhase === "question" || testPhase === "feedback") testPhase = "idle";
 }
 
 function stopPlayback(status) {
@@ -342,10 +424,12 @@ function stopPlayback(status) {
 }
 
 async function playCurrent() {
+  if (state.settings.mode === "test") return;
   await playList([current], { single: true, settings: { ...state.settings } });
 }
 
 async function playNext() {
+  if (state.settings.mode === "test") return;
   disarmClear();
   const pool = kochAlphabet(state.settings.kochCount);
   const index = Math.floor(Math.random() * pool.length);
@@ -354,6 +438,7 @@ async function playNext() {
 }
 
 async function playSequence() {
+  if (state.settings.mode === "test") return;
   disarmClear();
   const sequence = makeSequence();
   lastSequence = sequence;
@@ -447,7 +532,7 @@ async function downloadCurrent() {
       tailSeconds: 0,
       sampleRate: SAMPLE_RATE,
     });
-    const visible = state.settings.mode === "listen" || revealed;
+    const visible = state.settings.mode === "listen" || (revealed && state.settings.mode !== "test");
     const name = visible ? current : "practice";
     downloadBlob(`${downloadStem(name, settings)}.wav`, new Blob([encodePcm16Wav(audio)], { type: "audio/wav" }));
   } catch (error) {
@@ -543,4 +628,137 @@ function formatGap(gap) {
 
 function setStatus(message) {
   els.status.textContent = message;
+}
+
+function modeHelp(mode) {
+  if (mode === "practice") return "Practice hides the character until the name is spoken.";
+  if (mode === "test") {
+    return `Test hides the character until you type it. Each test is ${TEST_LENGTH} attempts from this lesson. A correct answer adds one. The name plays after you answer.`;
+  }
+  return "Listen keeps the character on screen. The spoken name follows the Morse.";
+}
+
+function testPlayLabel() {
+  if (testPhase === "question") return "Replay";
+  if (state.test.active && !state.test.finished && state.test.attempts > 0) return "Continue test";
+  return "Start test";
+}
+
+function testCountLabel() {
+  if (state.test.finished || testPhase === "done") return `${TEST_LENGTH} attempts`;
+  if (testPhase === "feedback") return `${state.test.attempts} of ${TEST_LENGTH}`;
+  if (!state.test.active && state.test.attempts === 0) return `${TEST_LENGTH} attempts`;
+  return `${Math.min(TEST_LENGTH, state.test.attempts + 1)} of ${TEST_LENGTH}`;
+}
+
+function onTestPlay() {
+  if (testPhase === "feedback") return;
+  disarmClear();
+  if (testPhase === "question") {
+    void playTestMorse();
+    return;
+  }
+  if (!state.test.active || state.test.finished) {
+    state.test = { score: 0, attempts: 0, active: true, finished: false };
+    testPrompt = "";
+    persist();
+  }
+  void beginQuestion();
+}
+
+function onTestInput() {
+  const value = els["test-answer"].value;
+  els["test-answer"].value = "";
+  if (testPhase !== "question") return;
+  const typed = [...value].find((character) => answersMatch("A", character) !== null);
+  if (typed) submitTestAnswer(typed);
+}
+
+function submitTestAnswer(typed) {
+  if (testPhase !== "question" || !testPrompt) return;
+  const result = gradeAnswer(state.test, testPrompt, typed);
+  if (!result.accepted) return;
+  state.test = {
+    score: result.score,
+    attempts: result.attempts,
+    active: result.active,
+    finished: result.finished,
+  };
+  current = testPrompt;
+  revealed = true;
+  testPhase = "feedback";
+  sequenceLabel = result.correct ? "Correct" : "Not quite";
+  persist();
+  render();
+  setStatus(result.correct ? `Correct. ${testPrompt}.` : `Not quite. It was ${testPrompt}.`);
+  void playTestSpeech();
+}
+
+async function beginQuestion() {
+  if (state.settings.mode !== "test") return;
+  if (state.test.finished || state.test.attempts >= TEST_LENGTH) {
+    testPhase = "done";
+    revealed = false;
+    sequenceLabel = "";
+    render();
+    setStatus(`Final score ${state.test.score} out of ${TEST_LENGTH}.`);
+    return;
+  }
+  testPrompt = pickTestCharacter(kochAlphabet(state.settings.kochCount), Math.random);
+  revealed = false;
+  sequenceLabel = "";
+  testPhase = "question";
+  render();
+  els["test-answer"].focus();
+  setStatus(`Attempt ${state.test.attempts + 1} of ${TEST_LENGTH}. Listen, then type.`);
+  await playTestMorse();
+}
+
+async function playTestMorse() {
+  const id = ++playId;
+  const prompt = testPrompt;
+  playing = true;
+  render();
+  try {
+    await player.playMorse(prompt, state.settings, {
+      onEnd() {
+        if (id !== playId) return;
+        playing = false;
+        if (testPhase === "question") render();
+      },
+    });
+  } catch (error) {
+    if (id !== playId) return;
+    playing = false;
+    render();
+    setStatus(error instanceof Error ? error.message : "Audio could not play.");
+  }
+}
+
+async function playTestSpeech() {
+  const id = ++playId;
+  const prompt = testPrompt;
+  playing = true;
+  render();
+  const advance = () => {
+    if (id !== playId) return;
+    playing = false;
+    if (state.test.finished) {
+      testPhase = "done";
+      revealed = false;
+      sequenceLabel = "";
+      render();
+      setStatus(`Final score ${state.test.score} out of ${TEST_LENGTH}.`);
+      return;
+    }
+    void beginQuestion();
+  };
+  try {
+    await player.playSpeech(prompt, { onEnd: advance });
+  } catch (error) {
+    if (id !== playId) return;
+    playing = false;
+    setStatus(error instanceof Error ? error.message : "The spoken name could not play.");
+    advance();
+  }
 }

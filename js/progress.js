@@ -8,6 +8,7 @@ import {
   KOCH_ORDER,
   normalizeCharacter,
 } from "./morse.js";
+import { TEST_LENGTH, emptyTest } from "./scoring.js";
 
 export const STORAGE_KEY = "laserham-morse-trainer.v1";
 
@@ -35,7 +36,7 @@ export function defaultSettings() {
 }
 
 export function defaultState() {
-  return { settings: defaultSettings(), progress: {} };
+  return { settings: defaultSettings(), progress: {}, test: emptyTest() };
 }
 
 function clampNumber(value, min, max, fallback) {
@@ -57,7 +58,7 @@ export function sanitizeSettings(input) {
   const kochCount = Math.round(
     clampNumber(source.kochCount, LIMITS.koch.min, LIMITS.koch.max, fallback.kochCount),
   );
-  const mode = source.mode === "practice" ? "practice" : "listen";
+  const mode = source.mode === "practice" || source.mode === "test" ? source.mode : "listen";
   const sequenceLength = SEQUENCE_LENGTHS.includes(source.sequenceLength)
     ? source.sequenceLength
     : fallback.sequenceLength;
@@ -83,11 +84,25 @@ export function sanitizeProgress(input) {
   return progress;
 }
 
+export function sanitizeTest(input) {
+  const source = input && typeof input === "object" ? input : {};
+  const attempts = Math.min(TEST_LENGTH, sanitizeCount(source.attempts));
+  const score = Math.min(attempts, sanitizeCount(source.score));
+  const finished = attempts >= TEST_LENGTH;
+  return {
+    score,
+    attempts,
+    active: source.active === true && !finished,
+    finished,
+  };
+}
+
 export function sanitizeState(input) {
   const source = input && typeof input === "object" ? input : {};
   return {
     settings: sanitizeSettings(source.settings),
     progress: sanitizeProgress(source.progress),
+    test: sanitizeTest(source.test),
   };
 }
 
