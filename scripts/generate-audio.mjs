@@ -24,6 +24,7 @@ import {
   SPEECH_ENGINE,
   generateSequence,
   patternOf,
+  espeakSpokenText,
   kokoroSpokenText,
   spokenName,
 } from "../js/morse.js";
@@ -134,7 +135,7 @@ function generateEspeak(voice) {
           String(SPEECH_ENGINE.amplitude),
           "-w",
           rawPath,
-          spokenName(character),
+          espeakSpokenText(character),
         ],
         { stdio: ["ignore", "ignore", "pipe"] },
       );

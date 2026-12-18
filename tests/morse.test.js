@@ -7,6 +7,7 @@ import {
   LETTERS,
   MORSE,
   SPOKEN_NAMES,
+  espeakSpokenText,
   kokoroSpokenText,
   eventSamples,
   morseDurationSeconds,
@@ -163,6 +164,10 @@ test("spoken names cover every character once", () => {
   assert.equal(kokoroSpokenText("af_heart", "I"), "eye");
   assert.equal(SPOKEN_NAMES.K, "kay");
   assert.equal(SPOKEN_NAMES.A, "ay");
+  assert.equal(espeakSpokenText("A"), "eigh");
+  assert.equal(espeakSpokenText("a"), "eigh");
+  assert.equal(espeakSpokenText("I"), "eye");
+  assert.equal(espeakSpokenText("K"), "kay");
 });
 
 test("the character set is A to Z and 0 to 9", () => {

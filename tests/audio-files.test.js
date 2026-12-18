@@ -26,6 +26,29 @@ function readWav(relativePath) {
   return decodePcm16Wav(readFileSync(path.join(root, relativePath)));
 }
 
+test("eSpeak NG A is the approved eigh pronunciation, and eSpeak NG I stays", () => {
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/A.wav"),
+    "f3d883c87862787e78e44b6d125f036358067d6d86dfe6d7e61e4e30fb6df546",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/characters/A.wav"),
+    "7f7b9e6e2c4fe7d8a0e92bab645d63ee06448c2e29e761d0988431ed0b9a142d",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/I.wav"),
+    "c99a909edd377021aaa6bce37af1059d7d5e4e2157869854f832e4fb16c7ff04",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/sequences/digits.wav"),
+    "a64c37a020ff6a4d5ec24ce463f74dd7dc56b4c9d411148671c90cfd1412fc0e",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/sequences/koch-start.wav"),
+    "948d2b28ff12bbaa81a92cae0415228083dbee0a48207be72516a9de4468702f",
+  );
+});
+
 test("af_heart A is the approved stressed eɪ pronunciation, and the other A and I recordings stay", () => {
   assert.equal(
     sha256("audio/voices/af-heart/speech/A.wav"),
@@ -42,10 +65,6 @@ test("af_heart A is the approved stressed eɪ pronunciation, and the other A and
   assert.equal(
     sha256("audio/voices/af-heart/speech/K.wav"),
     "7c899a1fd8924651f1fefb6d9b97ed648aafa7477fb111ad1dac521abe7450bc",
-  );
-  assert.equal(
-    sha256("audio/voices/espeak-ng/speech/A.wav"),
-    "c99a909edd377021aaa6bce37af1059d7d5e4e2157869854f832e4fb16c7ff04",
   );
   assert.equal(
     sha256("audio/voices/espeak-ng/speech/I.wav"),

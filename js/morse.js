@@ -142,7 +142,8 @@ export function spokenName(character) {
  * am_michael says "are" as unstressed ɑɹ, with a dark start. "ar" is the stressed ˈɑɹ.
  * af_heart says "kay" as kˈA, with a burst George heard as "tay". [kay](/keɪ/) is keɪ with no stress mark.
  * af_heart says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose.
- * eSpeak NG uses the shared spellings. Each override is one character of one voice.
+ * eSpeak NG reads "ay" as ˈaɪ, the same sound as "eye". The spelling "eigh" is the ˈeɪ George chose.
+ * Each override is one character of one voice.
  */
 export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
   am_michael: Object.freeze({ R: "ar" }),
@@ -151,6 +152,17 @@ export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
     K: "[kay](/keɪ/)",
   }),
 });
+
+/** eSpeak NG text when it should not use the shared spelling. */
+export const ESPEAK_SPOKEN_OVERRIDES = Object.freeze({
+  A: "eigh",
+});
+
+export function espeakSpokenText(character) {
+  const key = normalizeCharacter(character);
+  if (Object.prototype.hasOwnProperty.call(ESPEAK_SPOKEN_OVERRIDES, key)) return ESPEAK_SPOKEN_OVERRIDES[key];
+  return SPOKEN_NAMES[key];
+}
 
 export function kokoroSpokenText(engineVoice, character) {
   const key = normalizeCharacter(character);
