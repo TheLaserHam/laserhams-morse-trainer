@@ -31,7 +31,7 @@ There are four modes:
 - **Listen** leaves the letter or digit on screen while you hear it.
 - **Practice** hides it until the spoken name starts. You can then mark “I knew it” or “Not yet.”
 - **Test** hides it until you type a character. The spoken name plays only after you answer, so it does not give the answer away. A test is 50 characters from the current lesson. The score starts at zero, and a correct answer adds one. A wrong answer leaves the score unchanged. At the end you see the score out of 50. Uppercase and lowercase letters count as the same answer.
-- **Continuous Play** keeps the character on screen, like Listen. Press Play to start. After each character — the Morse sound, the gap, then the spoken name — it plays another character from the lesson, the same way the Next button does. It continues until the time limit you choose: 1, 2, 5, or 10 minutes. The choice starts at 2 minutes and is saved with the other settings. When the limit is reached, the character already playing is allowed to finish, including its spoken name, and then playback stops. Press Stop to end sooner. Switching modes or leaving the page stops it as well.
+- **Continuous Play** keeps the character on screen, like Listen. Press Play to start. After each character — the Morse sound, the gap, then the spoken name — it waits, then plays another character from the lesson. That wait is the gap plus 0.75 seconds, so it stays longer than the gap before the name no matter where you set the gap. The name stays grouped with the Morse that came before it. It continues until the time limit you choose: 1, 2, 5, or 10 minutes. The choice starts at 2 minutes and is saved with the other settings. When the limit is reached, the character already playing is allowed to finish, including its spoken name, and then playback stops. Press Stop to end sooner, including during the pause. Switching modes or leaving the page stops it as well.
 
 ## Run the app locally
 
@@ -164,7 +164,7 @@ Node.js 20 or newer. No packages are installed. The tests check:
 - words-per-minute math, including a 3.000 second PARIS at 20 WPM and 22050 Hz
 - Koch lesson order and seeded practice sequences
 - voice choice: eSpeak NG is the default, af_heart and am_michael are offered, and af_bella is not
-- Continuous Play time limits of 1, 2, 5, and 10 minutes, automatic advance after each character, stopping at the limit, and stopping early
+- Continuous Play time limits of 1, 2, 5, and 10 minutes, automatic advance after each character, a pause after each spoken name that stays longer than the gap, stopping at the limit, and stopping early
 - that each shipped voice has speech, character mixes, and sequences, with a silent gap
 - K-weighted loudness: the Morse tone and the median of each voice match, within 1 LU
 

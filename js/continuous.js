@@ -1,7 +1,48 @@
 // LaserHam’s Morse Trainer — Continuous Play time limits. MIT License, see LICENSE.
 
+import { SEQUENCE_TAIL_SECONDS } from "./morse.js";
+
 export const CONTINUOUS_MINUTES = Object.freeze([1, 2, 5, 10]);
 export const DEFAULT_CONTINUOUS_MINUTES = 2;
+
+/**
+ * Extra silence after a spoken name, before the next Morse sound.
+ * The same 0.75 s used after names in a practice sequence, added on top of
+ * the gap so the name stays with the Morse that came before it.
+ */
+export const CONTINUOUS_NAME_PAUSE_EXTRA_SECONDS = SEQUENCE_TAIL_SECONDS;
+
+/**
+ * Silence between a spoken name and the next Morse sound.
+ * It is the user's gap plus 0.75 s, so it stays longer than the gap before
+ * the name at every setting from 0 to 5 seconds.
+ */
+export function continuousPauseSeconds(gapSeconds) {
+  if (typeof gapSeconds !== "number" || !Number.isFinite(gapSeconds) || gapSeconds < 0) {
+    throw new Error("Gap must be a non-negative finite number of seconds");
+  }
+  return gapSeconds + CONTINUOUS_NAME_PAUSE_EXTRA_SECONDS;
+}
+
+/**
+ * Wait after a spoken name, then play the next character.
+ * cancel() drops the wait so Stop, a mode change, or leaving the page
+ * does not start another character.
+ */
+export function startNamePause(gapSeconds, schedule, playNext) {
+  const delayMs = Math.round(continuousPauseSeconds(gapSeconds) * 1000);
+  let pending = true;
+  const handle = schedule(delayMs, () => {
+    if (pending) playNext();
+  });
+  return {
+    delayMs,
+    cancel(clear) {
+      pending = false;
+      clear(handle);
+    },
+  };
+}
 
 export function isContinuousMinutes(value) {
   const minutes = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;

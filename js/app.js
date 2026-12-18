@@ -17,6 +17,7 @@ import {
   continuousLimitLabel,
   createContinuousRun,
   formatRemaining,
+  startNamePause,
 } from "./continuous.js";
 import { createPlayer } from "./player.js";
 import { recordAttempt, sanitizeState, STORAGE_KEY, textScale } from "./progress.js";
@@ -94,6 +95,7 @@ let testPhase = "idle";
 let testPrompt = "";
 let continuousRun = null;
 let continuousTicker = null;
+let continuousPause = null;
 let continuousNote = "";
 let continuousLimitAnnounced = false;
 
@@ -476,8 +478,16 @@ function haltAudio() {
   continuousNote = "";
 }
 
+function clearContinuousPause() {
+  if (continuousPause) {
+    continuousPause.cancel(clearTimeout);
+    continuousPause = null;
+  }
+}
+
 function abandonContinuous() {
   if (continuousRun?.running) continuousRun.stopEarly();
+  clearContinuousPause();
   if (continuousTicker !== null) {
     clearInterval(continuousTicker);
     continuousTicker = null;
@@ -526,13 +536,34 @@ function refreshContinuousClock() {
   els["continuous-remaining"].textContent = formatRemaining(remaining);
   const timeUp = continuousRun.limitReached(now);
   els["next-button"].disabled = timeUp;
+  if (timeUp && continuousPause) {
+    finishContinuousAtLimit();
+    return;
+  }
   if (timeUp && playing && !continuousLimitAnnounced) {
     continuousLimitAnnounced = true;
     setStatus("Time is up. Finishing this character.");
   }
 }
 
+function scheduleContinuousPause() {
+  playing = false;
+  sequenceLabel = "";
+  clearContinuousPause();
+  render();
+  continuousPause = startNamePause(state.settings.gap, (delayMs, run) => setTimeout(run, delayMs), () => {
+    continuousPause = null;
+    if (!continuousRun?.running || state.settings.mode !== "continuous") return;
+    if (continuousRun.limitReached(Date.now())) {
+      finishContinuousAtLimit();
+      return;
+    }
+    void playAnotherCharacter();
+  });
+}
+
 function finishContinuousAtLimit() {
+  if (continuousRun?.running) continuousRun.characterFinished(Date.now());
   abandonContinuous();
   continuousNote = "finished";
   playing = false;
@@ -581,6 +612,7 @@ async function playSequence() {
 }
 
 async function playList(characters, { single, settings }) {
+  clearContinuousPause();
   const id = ++playId;
   player.stop();
   playing = true;
@@ -627,7 +659,7 @@ async function playList(characters, { single, settings }) {
         if (id !== playId) return;
         if (single && state.settings.mode === "continuous" && continuousRun?.running) {
           const decision = advanceContinuous(continuousRun, Date.now(), () => {
-            void playAnotherCharacter();
+            scheduleContinuousPause();
           });
           if (decision.advance) return;
           finishContinuousAtLimit();
@@ -821,7 +853,7 @@ function modeHelp(mode) {
     return `Test hides the character until you type it. Each test is ${TEST_LENGTH} attempts from this lesson. A correct answer adds one. The name plays after you answer.`;
   }
   if (mode === "continuous") {
-    return "Continuous Play keeps the character on screen. After each character and its spoken name, the next character from this lesson plays until the time limit. A character already playing finishes when time is up. Press Stop to end sooner.";
+    return "Continuous Play keeps the character on screen. After each spoken name, a pause longer than the gap comes before the next Morse sound, so the name stays with the Morse you just heard. It plays until the time limit. A character already playing finishes when time is up. Press Stop to end sooner.";
   }
   return "Listen keeps the character on screen. The spoken name follows the Morse.";
 }

@@ -5,13 +5,17 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   CONTINUOUS_MINUTES,
+  CONTINUOUS_NAME_PAUSE_EXTRA_SECONDS,
   DEFAULT_CONTINUOUS_MINUTES,
   advanceContinuous,
   continuousLimitLabel,
   continuousLimitMs,
+  continuousPauseSeconds,
   createContinuousRun,
   formatRemaining,
+  startNamePause,
 } from "../js/continuous.js";
+import { DEFAULT_GAP_SECONDS, SEQUENCE_TAIL_SECONDS } from "../js/morse.js";
 import { defaultSettings, sanitizeSettings, sanitizeState } from "../js/progress.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -112,6 +116,39 @@ test("a character already playing at the limit finishes and does not start the n
     startedAnother = true;
   }).advance, false);
   assert.equal(startedAnother, false);
+});
+
+test("the pause after a spoken name is longer than the gap before that name", () => {
+  assert.equal(CONTINUOUS_NAME_PAUSE_EXTRA_SECONDS, SEQUENCE_TAIL_SECONDS);
+  assert.equal(CONTINUOUS_NAME_PAUSE_EXTRA_SECONDS, 0.75);
+  assert.equal(continuousPauseSeconds(0), 0.75);
+  assert.equal(continuousPauseSeconds(DEFAULT_GAP_SECONDS), 1.05);
+  assert.equal(continuousPauseSeconds(5), 5.75);
+  for (let step = 0; step <= 50; step += 1) {
+    const gap = step / 10;
+    const pause = continuousPauseSeconds(gap);
+    assert.ok(pause > gap, `${pause} should be longer than gap ${gap}`);
+    assert.equal(Math.round((pause - gap) * 1000), 750);
+  }
+  assert.throws(() => continuousPauseSeconds(-0.1), /Gap/);
+});
+
+test("stopping during the pause does not start the next Morse sound", () => {
+  const played = [];
+  const pause = startNamePause(0.3, (delayMs, run) => {
+    assert.equal(delayMs, 1050);
+    return run;
+  }, () => played.push("next"));
+  pause.cancel(() => {});
+  pause.cancel(() => {});
+  assert.deepEqual(played, []);
+  const waiting = startNamePause(5, (delayMs, run) => {
+    assert.equal(delayMs, 5750);
+    run();
+    return run;
+  }, () => played.push("after the pause"));
+  assert.equal(waiting.delayMs, 5750);
+  assert.deepEqual(played, ["after the pause"]);
 });
 
 test("stopping early does not play another character", () => {
