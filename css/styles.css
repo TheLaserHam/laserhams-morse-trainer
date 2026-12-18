@@ -148,6 +148,7 @@ section { margin-top: 2rem; }
 .modes button {
   background: transparent;
   color: inherit;
+  white-space: nowrap;
 }
 
 .modes button[aria-pressed="true"] {
@@ -322,6 +323,26 @@ select {
 .session.is-correct { color: var(--good); font-weight: 700; }
 .session.is-miss { color: var(--miss); font-weight: 700; }
 
+.continuous-panel {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  justify-items: start;
+}
+
+.continuous-remaining {
+  margin: 0.2rem 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+#continuous-limit {
+  width: 100%;
+  max-width: 16rem;
+}
+
 .test-panel {
   display: grid;
   gap: 0.35rem;
@@ -451,5 +472,5 @@ footer {
 @media (max-width: 32rem) {
   .control-label { flex-direction: column; gap: 0.15rem; }
   .modes { width: 100%; }
-  .modes button { flex: 1; }
+  .modes button { flex: 1 1 auto; }
 }

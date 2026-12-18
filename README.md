@@ -26,11 +26,12 @@ K M R S U A P T L O W I N J E F 0 Y V G 5 Q 9 Z H 3 8 B 4 2 7 C 1 D 6 X
 
 The app starts on K and M. The “+” button adds the next character in that list.
 
-There are three modes:
+There are four modes:
 
 - **Listen** leaves the letter or digit on screen while you hear it.
 - **Practice** hides it until the spoken name starts. You can then mark “I knew it” or “Not yet.”
 - **Test** hides it until you type a character. The spoken name plays only after you answer, so it does not give the answer away. A test is 50 characters from the current lesson. The score starts at zero, and a correct answer adds one. A wrong answer leaves the score unchanged. At the end you see the score out of 50. Uppercase and lowercase letters count as the same answer.
+- **Continuous Play** keeps the character on screen, like Listen. Press Play to start. After each character — the Morse sound, the gap, then the spoken name — it plays another character from the lesson, the same way the Next button does. It continues until the time limit you choose: 1, 2, 5, or 10 minutes. The choice starts at 2 minutes and is saved with the other settings. When the limit is reached, the character already playing is allowed to finish, including its spoken name, and then playback stops. Press Stop to end sooner. Switching modes or leaving the page stops it as well.
 
 ## Run the app locally
 
@@ -56,8 +57,9 @@ There is no build step and no package install. The app does not phone home.
 | Voice | eSpeak NG, af_heart, or am_michael | eSpeak NG |
 | Text size | 87.5%–200% | 100% |
 | Lesson size | 1–36 characters | 2 (K and M) |
+| Continuous Play | 1, 2, 5, or 10 minutes | 2 minutes |
 
-Keyboard: Space plays or stops. N plays another character from the lesson.
+Keyboard: Space plays or stops. In Continuous Play, Space starts the timed run or stops it early. N plays another character from the lesson.
 
 You can also download the character you just heard, or a practice sequence, at the speed, tone, and gap you have set. The browser builds that file on your machine.
 
@@ -147,7 +149,7 @@ Without `--espeak`, the command keeps the eSpeak files already in the tree and r
 
 The app makes no network requests except loading its own files from the same origin. There is no analytics, no telemetry, and no third-party script, font, or image. A Content-Security-Policy on the page blocks anything else.
 
-Scores and settings are stored in `localStorage` under the key `laserham-morse-trainer.v1`. Clearing progress, or clearing site data in the browser, removes them. Nothing is sent to a server because there isn’t one.
+Scores and settings, including the Continuous Play time limit, are stored in `localStorage` under the key `laserham-morse-trainer.v1`. Clearing progress, or clearing site data in the browser, removes them. Nothing is sent to a server because there isn’t one.
 
 ## Tests
 
@@ -162,6 +164,7 @@ Node.js 20 or newer. No packages are installed. The tests check:
 - words-per-minute math, including a 3.000 second PARIS at 20 WPM and 22050 Hz
 - Koch lesson order and seeded practice sequences
 - voice choice: eSpeak NG is the default, af_heart and am_michael are offered, and af_bella is not
+- Continuous Play time limits of 1, 2, 5, and 10 minutes, automatic advance after each character, stopping at the limit, and stopping early
 - that each shipped voice has speech, character mixes, and sequences, with a silent gap and loudness near the eSpeak recording
 
 GitHub Actions runs the same command on push and on pull requests. It does not deploy anything.
@@ -184,6 +187,7 @@ js/morse.js             Morse timing, Koch order, sequence generator
 js/voices.js            eSpeak NG, af_heart, and am_michael
 js/wav.js               tones and WAV encoding
 js/player.js            browser playback
+js/continuous.js        Continuous Play time limits
 js/app.js               the page
 js/progress.js          settings and local scores
 audio/voices/           spoken names, mixes, and sequences for each voice
