@@ -135,7 +135,7 @@ eSpeak NG builds the sound with formant synthesis from phonetic rules. It does n
 
 Kokoro-82M is a neural speech model. Apache 2.0 covers the model and the published voices. It does not take the recordings we made from our word list. Those recordings are TheLaserHam’s and are under CC BY 4.0, the same as the eSpeak recordings and the Morse tones.
 
-Kokoro’s native sample rate is 24000 Hz. These files are stored at 22050 Hz so they mix with the Morse tones on the same clock. Each Kokoro word is then scaled so its average loudness (RMS) matches the eSpeak NG recording of that same word. If matching that loudness would push a peak above 0.95, the gain stops there so the file does not clip.
+Kokoro’s native sample rate is 24000 Hz. These files are stored at 22050 Hz so they mix with the Morse tones on the same clock. The Morse tone and the three voices are then set to the same loudness. Loudness is K-weighted, the curve in ITU-R BS.1770, and it is measured on the sounding audio only, so the silent gaps do not count. One gain is used for a whole voice, which keeps the shape of each word. The tone is lowered to that level. Raising the voices up to the old tone would have clipped them. A gain that would push a peak above 0.95 stops there.
 
 To regenerate every voice, install eSpeak NG, Python 3, and `kokoro` 0.9.4, then run:
 
@@ -165,7 +165,8 @@ Node.js 20 or newer. No packages are installed. The tests check:
 - Koch lesson order and seeded practice sequences
 - voice choice: eSpeak NG is the default, af_heart and am_michael are offered, and af_bella is not
 - Continuous Play time limits of 1, 2, 5, and 10 minutes, automatic advance after each character, stopping at the limit, and stopping early
-- that each shipped voice has speech, character mixes, and sequences, with a silent gap and loudness near the eSpeak recording
+- that each shipped voice has speech, character mixes, and sequences, with a silent gap
+- K-weighted loudness: the Morse tone and the median of each voice match, within 1 LU
 
 GitHub Actions runs the same command on push and on pull requests. It does not deploy anything.
 
@@ -186,6 +187,7 @@ css/styles.css          layout, including text size and dark mode
 js/morse.js             Morse timing, Koch order, sequence generator
 js/voices.js            eSpeak NG, af_heart, and am_michael
 js/wav.js               tones and WAV encoding
+js/loudness.js          K-weighted loudness of the tone and the voices
 js/player.js            browser playback
 js/continuous.js        Continuous Play time limits
 js/app.js               the page

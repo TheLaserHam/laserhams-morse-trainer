@@ -48,7 +48,7 @@
     "endSeconds": 0.2,
     "sampleRate": 22050
   },
-  "loudness": "Kokoro recordings are resampled from 24000 Hz to 22050 Hz, then scaled so each word’s RMS matches the eSpeak NG recording of that same word. If matching RMS would push the peak above 0.95, the gain stops at that peak.",
+  "loudness": "The Morse tone and each voice are set to the same K-weighted loudness (ITU-R BS.1770), measured on the sounding audio and not on the silent gaps. One gain is used for a whole voice. A gain that would push a peak above 0.95 stops there.",
   "voices": [
     {
       "id": "espeak-ng",

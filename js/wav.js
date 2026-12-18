@@ -11,8 +11,9 @@ import {
   SEQUENCE_TAIL_SECONDS,
   unitSeconds,
 } from "./morse.js";
+import { TONE_AMPLITUDE } from "./loudness.js";
 
-export const TONE_AMPLITUDE = 0.5;
+export { TONE_AMPLITUDE };
 export const TONE_FADE_SECONDS = 0.005;
 
 export function silence(sampleCount) {
