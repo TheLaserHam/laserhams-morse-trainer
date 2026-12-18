@@ -4,9 +4,11 @@ import {
   CHARACTERS,
   DIGITS,
   KOCH_ORDER,
+  LETTERS,
   PRACTICE_SEQUENCES,
   generateSequence,
   kochAlphabet,
+  normalizeCharacter,
   patternMarks,
   patternWords,
   SAMPLE_RATE,
@@ -32,7 +34,12 @@ const els = Object.fromEntries(
     "mode-practice",
     "mode-test",
     "mode-continuous",
+    "mode-letters",
     "mode-help",
+    "letter-panel",
+    "letter-grid",
+    "digit-grid",
+    "lesson",
     "continuous-panel",
     "continuous-limit",
     "continuous-remaining",
@@ -102,6 +109,7 @@ let continuousLimitAnnounced = false;
 init();
 
 function init() {
+  buildPicker();
   applySettings();
   bind();
   populateDownloads();
@@ -131,6 +139,7 @@ function bind() {
   els["mode-practice"].addEventListener("click", () => setMode("practice"));
   els["mode-test"].addEventListener("click", () => setMode("test"));
   els["mode-continuous"].addEventListener("click", () => setMode("continuous"));
+  els["mode-letters"].addEventListener("click", () => setMode("letters"));
   els["koch-count"].addEventListener("input", () => setKoch(Number(els["koch-count"].value)));
   els["koch-dec"].addEventListener("click", () => setKoch(state.settings.kochCount - 1));
   els["koch-inc"].addEventListener("click", () => setKoch(state.settings.kochCount + 1));
@@ -182,6 +191,10 @@ function bind() {
 }
 
 function onKeydown(event) {
+  if (state.settings.mode === "letters") {
+    onLettersKey(event);
+    return;
+  }
   if (state.settings.mode === "test") {
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
     if (event.target === els["test-answer"]) return;
@@ -209,6 +222,7 @@ function applySettings() {
   els["mode-practice"].setAttribute("aria-pressed", String(settings.mode === "practice"));
   els["mode-test"].setAttribute("aria-pressed", String(settings.mode === "test"));
   els["mode-continuous"].setAttribute("aria-pressed", String(settings.mode === "continuous"));
+  els["mode-letters"].setAttribute("aria-pressed", String(settings.mode === "letters"));
   els["koch-count"].value = String(settings.kochCount);
   els.wpm.value = String(settings.wpm);
   els.frequency.value = String(settings.frequency);
@@ -232,7 +246,7 @@ function applySettings() {
 
 function render() {
   alphabet = kochAlphabet(state.settings.kochCount);
-  if (!alphabet.includes(current)) current = alphabet[0];
+  if (state.settings.mode !== "letters" && !alphabet.includes(current)) current = alphabet[0];
   applySettings();
   const count = state.settings.kochCount;
   els["koch-readout"].textContent = `${count} of ${KOCH_ORDER.length}`;
@@ -293,16 +307,21 @@ function render() {
     const active = playing || continuousActive;
     els["play-button"].disabled = false;
     els["play-button"].textContent = active ? "Stop" : "Play";
+    const letters = mode === "letters";
     const playLabel = continuous
       ? active
         ? "Stop Continuous Play"
         : "Start Continuous Play"
-      : active
-        ? "Stop audio"
-        : "Play Morse, then the spoken name";
+      : letters
+        ? active
+          ? "Stop"
+          : "Play the selected character"
+        : active
+          ? "Stop audio"
+          : "Play Morse, then the spoken name";
     els["play-button"].setAttribute("aria-label", playLabel);
   }
-  els["next-button"].hidden = testing;
+  els["next-button"].hidden = testing || mode === "letters";
   els["next-button"].disabled = continuousActive && continuousRun.limitReached(Date.now());
   els["sequence-play"].disabled = playing || testing || continuousActive;
   els["download-current"].disabled = testing && testPhase === "question";
@@ -328,9 +347,12 @@ function render() {
   els["mode-help"].textContent = modeHelp(mode);
   els["keyboard-help"].textContent = testing
     ? "Type a letter or digit. Replay hears the Morse again without showing the answer."
-    : continuous
-      ? "Keyboard: Space starts or stops Continuous Play. N plays the next character."
-      : "Keyboard: Space plays or stops. N plays the next character.";
+    : mode === "letters"
+      ? "Choose a letter or digit, or type it. Space plays or stops the selected character."
+      : continuous
+        ? "Keyboard: Space starts or stops Continuous Play. N plays the next character."
+        : "Keyboard: Space plays or stops. N plays the next character.";
+  markPicker(mode);
   const kind = DIGITS.includes(current) ? "Digit" : "Letter";
   const cardLabel = showFinal
     ? `Final score ${state.test.score} out of ${TEST_LENGTH}`
@@ -396,6 +418,7 @@ function setMode(mode) {
     practice: "Practice mode. The character stays hidden until its name.",
     test: "Test mode. Type the character. The name is spoken after you answer.",
     continuous: "Continuous Play. Press Play. It plays the next character until the time limit.",
+    letters: "Letters. Choose a letter or digit to hear its Morse sound and spoken name.",
   };
   setStatus(messages[mode]);
 }
@@ -835,7 +858,62 @@ function setStatus(message) {
 }
 
 function showsCharacter(mode) {
-  return mode === "listen" || mode === "continuous";
+  return mode === "listen" || mode === "continuous" || mode === "letters";
+}
+
+function buildPicker() {
+  fillPicker(els["letter-grid"], LETTERS, "Letter");
+  fillPicker(els["digit-grid"], DIGITS, "Digit");
+}
+
+function fillPicker(root, characters, kind) {
+  root.replaceChildren(
+    ...characters.map((character) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "picker-key";
+      button.dataset.character = character;
+      button.textContent = character;
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", `${kind} ${character}`);
+      button.addEventListener("click", () => playChosen(character));
+      return button;
+    }),
+  );
+}
+
+function markPicker(mode) {
+  const picking = mode === "letters";
+  els["letter-panel"].hidden = !picking;
+  els.lesson.hidden = picking;
+  if (!picking) return;
+  for (const button of els["letter-panel"].querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.character === current));
+  }
+}
+
+function playChosen(character) {
+  if (state.settings.mode !== "letters") return;
+  disarmClear();
+  current = normalizeCharacter(character);
+  revealed = true;
+  void playList([current], { single: true, settings: { ...state.settings } });
+}
+
+function onLettersKey(event) {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  const tag = event.target?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+  if (event.key === " " || event.code === "Space") {
+    event.preventDefault();
+    onPlayButton();
+    return;
+  }
+  if (event.key.length !== 1) return;
+  const character = event.key.toUpperCase();
+  if (!LETTERS.includes(character) && !DIGITS.includes(character)) return;
+  event.preventDefault();
+  playChosen(character);
 }
 
 function statusForCharacter(settings, single, character, label) {
@@ -854,6 +932,9 @@ function modeHelp(mode) {
   }
   if (mode === "continuous") {
     return "Continuous Play keeps the character on screen. After each spoken name, a pause longer than the gap comes before the next Morse sound, so the name stays with the Morse you just heard. It plays until the time limit. A character already playing finishes when time is up. Press Stop to end sooner.";
+  }
+  if (mode === "letters") {
+    return "Letters shows every letter and digit. Choose one to hear its Morse sound, the gap, then its spoken name.";
   }
   return "Listen keeps the character on screen. The spoken name follows the Morse.";
 }

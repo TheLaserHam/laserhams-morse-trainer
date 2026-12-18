@@ -24,7 +24,7 @@ export const LIMITS = Object.freeze({
 export const TEXT_SCALES = Object.freeze([0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]);
 export const SEQUENCE_LENGTHS = Object.freeze([10, 20, 40]);
 const MAX_COUNT = 100000;
-const MODES = Object.freeze(["listen", "practice", "test", "continuous"]);
+const MODES = Object.freeze(["listen", "practice", "test", "continuous", "letters"]);
 
 export function defaultSettings() {
   return {

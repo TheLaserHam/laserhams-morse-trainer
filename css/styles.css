@@ -275,6 +275,34 @@ select {
   border-color: transparent;
 }
 
+.picker { margin-top: 0.9rem; }
+
+.picker h3 {
+  margin: 0.85rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.4rem;
+}
+
+.picker-key {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.35rem 0.2rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.picker-key[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
 .card {
   margin-top: 1rem;
   background: var(--card);
@@ -464,7 +492,7 @@ footer {
 }
 
 @media (forced-colors: active) {
-  .play, .knew, .missed, .set li[aria-current="true"] {
+  .play, .knew, .missed, .set li[aria-current="true"], .picker-key[aria-pressed="true"] {
     border: 1px solid ButtonText;
   }
 }
