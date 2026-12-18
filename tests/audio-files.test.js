@@ -26,6 +26,49 @@ function readWav(relativePath) {
   return decodePcm16Wav(readFileSync(path.join(root, relativePath)));
 }
 
+test("af_heart A is the approved stressed eɪ pronunciation, and the other A and I recordings stay", () => {
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/A.wav"),
+    "30d67b1e32bf4546115928718c7d5da8504cdb1db788b0ddef49e4012503e491",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/characters/A.wav"),
+    "4aa783ccea2d5048c4b6d88e115c826a48e4eac32a9fb31ef16c6672d1ad643e",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/I.wav"),
+    "ece957761c0e9b3bacbc563cbe539daa5dfae52f109804b142469af125ad228e",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/speech/K.wav"),
+    "7c899a1fd8924651f1fefb6d9b97ed648aafa7477fb111ad1dac521abe7450bc",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/A.wav"),
+    "c99a909edd377021aaa6bce37af1059d7d5e4e2157869854f832e4fb16c7ff04",
+  );
+  assert.equal(
+    sha256("audio/voices/espeak-ng/speech/I.wav"),
+    "c99a909edd377021aaa6bce37af1059d7d5e4e2157869854f832e4fb16c7ff04",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/A.wav"),
+    "1bdae5e6351d9e03a2b231e3fc0fc737f840938a5d311640f5782a3e436c6a63",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/I.wav"),
+    "b867f7e27a7ae2066a4b1a105756b509d4d35593aa649e0b230b1560ebc12eef",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/R.wav"),
+    "45cf1aecaa9d38c7af40b5fb29017b13bbe14bed30f99db62cf5a7357b50066c",
+  );
+  assert.equal(
+    sha256("audio/voices/af-heart/sequences/digits.wav"),
+    "2dadf9397172a6823e8a778dfaf89f5b4b9531b39fb07feace8e43853d614298",
+  );
+});
+
 test("af_heart K is the approved keɪ pronunciation, and the other K recordings stay", () => {
   assert.equal(
     sha256("audio/voices/af-heart/speech/K.wav"),
@@ -38,10 +81,6 @@ test("af_heart K is the approved keɪ pronunciation, and the other K recordings 
   assert.equal(
     sha256("audio/voices/am-michael/speech/K.wav"),
     "d871207a84f374244ed9b53e17fa850c7ae0fb1c63c284f2789a9fbdcb848d61",
-  );
-  assert.equal(
-    sha256("audio/voices/af-heart/speech/A.wav"),
-    "a12d88fb3cf48422f4c2068d9f3b65fc65b7e5b9ee86e59f51d6c795c79d4ef8",
   );
   assert.equal(
     sha256("audio/voices/af-heart/sequences/digits.wav"),

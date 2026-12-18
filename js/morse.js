@@ -141,11 +141,15 @@ export function spokenName(character) {
  * Kokoro text when a voice should not use the shared spelling.
  * am_michael says "are" as unstressed ɑɹ, with a dark start. "ar" is the stressed ˈɑɹ.
  * af_heart says "kay" as kˈA, with a burst George heard as "tay". [kay](/keɪ/) is keɪ with no stress mark.
+ * af_heart says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose.
  * eSpeak NG uses the shared spellings. Each override is one character of one voice.
  */
 export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
   am_michael: Object.freeze({ R: "ar" }),
-  af_heart: Object.freeze({ K: "[kay](/keɪ/)" }),
+  af_heart: Object.freeze({
+    A: "[ay](/ˈeɪ/)",
+    K: "[kay](/keɪ/)",
+  }),
 });
 
 export function kokoroSpokenText(engineVoice, character) {
