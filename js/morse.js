@@ -141,6 +141,7 @@ export function spokenName(character) {
  * Kokoro text when a voice should not use the shared spelling.
  * am_michael says "are" as unstressed ɑɹ, with a dark start. "ar" is the stressed ˈɑɹ.
  * am_michael says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose, the same input as af_heart's A.
+ * am_michael's H is [aitch](/ˈeɪʧ/) and I is [eye](/ˈaɪ/). E, O, and 6 use "letter E", "oh, okay", and "number six", then a cut.
  * af_heart says "kay" as kˈA, with a burst George heard as "tay". [kay](/keɪ/) is keɪ with no stress mark.
  * af_heart says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose.
  * af_heart says "aitch" with an extra syllable. "aitch, okay" is the reading George chose, then trimmed.
@@ -151,7 +152,12 @@ export function spokenName(character) {
 export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
   am_michael: Object.freeze({
     A: "[ay](/ˈeɪ/)",
+    E: "letter E",
+    H: "[aitch](/ˈeɪʧ/)",
+    I: "[eye](/ˈaɪ/)",
+    O: "oh, okay",
     R: "ar",
+    6: "number six",
   }),
   af_heart: Object.freeze({
     A: "[ay](/ˈeɪ/)",

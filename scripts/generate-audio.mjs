@@ -45,6 +45,7 @@ import {
 } from "../js/wav.js";
 import { afHeartSpokenE } from "../js/af-heart-e.js";
 import { afHeartPostTrim } from "../js/af-heart-trim.js";
+import { amMichaelPostTrim } from "../js/am-michael-trim.js";
 import { DEFAULT_VOICE_ID, VOICES } from "../js/voices.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -208,7 +209,9 @@ function prepareKokoro(referenceSpeech) {
         const trimmed =
           voice.engineVoice === "af_heart"
             ? afHeartPostTrim(character, trimmedSpeech, SAMPLE_RATE)
-            : trimmedSpeech;
+            : voice.engineVoice === "am_michael"
+              ? amMichaelPostTrim(character, trimmedSpeech, SAMPLE_RATE)
+              : trimmedSpeech;
         const peak = trimmed.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
         if (trimmed.length < SAMPLE_RATE * 0.12 || peak < 0.02) {
           throw new Error(`Kokoro audio for ${voice.id} ${character} looks empty.`);

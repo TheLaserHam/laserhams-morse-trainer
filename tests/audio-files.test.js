@@ -94,11 +94,11 @@ test("af_heart H, 6, and 9 are the approved recordings, and the other voices sta
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/H.wav"),
-    "fe54899b980a125162025cf96c129e38c50be35c2614551f7232d4da1b626c20",
+    "32a3a32fa034bdfe8049f9a6c80cc7eef180b970b38ff8a40f79526d1ae7ed74",
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/6.wav"),
-    "387de2019927d4d72f869b7f448036b47fdd246dd1cd08e4776c8dcdb0f6fe3d",
+    "9bebb8cbd1714ff984eef2134dc11a261526f845aa7ade40780804c239f344c5",
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/9.wav"),
@@ -153,7 +153,7 @@ test("af_heart E is the approved vowel from B, and the other E recordings stay",
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/E.wav"),
-    "09e59623230799c22b46fa840d21e67ede086d814ce6e69190201a2e378dce91",
+    "b05f1ddea133d3f0a76a6f7baf50a75140d2bd86140124fc285050e415cc54c9",
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/A.wav"),
@@ -208,7 +208,7 @@ test("af_heart A is the approved stressed eɪ pronunciation, and the other A and
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/I.wav"),
-    "b867f7e27a7ae2066a4b1a105756b509d4d35593aa649e0b230b1560ebc12eef",
+    "45051fba1f0d5226b8890e6f708a09c70d7687638f2c8062cb5dd205452bc799",
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/R.wav"),
@@ -243,7 +243,29 @@ test("af_heart K is the approved keɪ pronunciation, and the other K recordings 
   );
 });
 
-test("am_michael A is the approved stressed eɪ pronunciation, and am_michael I and R stay", () => {
+test("am_michael E, H, I, O, and 6 are the approved recordings", () => {
+  const files = {
+    "audio/voices/am-michael/speech/E.wav": "b05f1ddea133d3f0a76a6f7baf50a75140d2bd86140124fc285050e415cc54c9",
+    "audio/voices/am-michael/characters/E.wav": "73583620400ab79713e406efecda56960bd29761c29edd5ceff25d9cc755140c",
+    "audio/voices/am-michael/speech/H.wav": "32a3a32fa034bdfe8049f9a6c80cc7eef180b970b38ff8a40f79526d1ae7ed74",
+    "audio/voices/am-michael/characters/H.wav": "d80cf824c2622d2e2ed2dea7deee5fad2fa6139dd899afadefea0c51fe460231",
+    "audio/voices/am-michael/speech/I.wav": "45051fba1f0d5226b8890e6f708a09c70d7687638f2c8062cb5dd205452bc799",
+    "audio/voices/am-michael/characters/I.wav": "5858c4df46ecedb0703cec5809ff156765885b4fb657142b42b7c973553a1adb",
+    "audio/voices/am-michael/speech/O.wav": "d62c5e146e55dfd0ef683526f81235ff7fe670de441ede2022bfc7aee3d3baf5",
+    "audio/voices/am-michael/characters/O.wav": "f228c3ceead68a75cf3be4c42f1df9d042de7f74dbdf0aaa7ec6f59260fbc9b7",
+    "audio/voices/am-michael/speech/6.wav": "9bebb8cbd1714ff984eef2134dc11a261526f845aa7ade40780804c239f344c5",
+    "audio/voices/am-michael/characters/6.wav": "8fe067404a7c58de82886e996724b7f1a821904f30a82eecaad04b43de6c18a1",
+    "audio/voices/am-michael/sequences/letters.wav": "623446738e4ff7ddb4554e2eebabdd12385db9cb7af7206c9605365a420e7408",
+    "audio/voices/am-michael/sequences/digits.wav": "40f21e74de3af0346ca517fdbfedacd09586ee396b95a3e63bcffc90a6d44e69",
+    "audio/voices/am-michael/speech/A.wav": "009db017f30c163b3279e5e4fa6a3f40f9537bce4bddffbcf285844ce9cde3af",
+    "audio/voices/am-michael/speech/R.wav": "45cf1aecaa9d38c7af40b5fb29017b13bbe14bed30f99db62cf5a7357b50066c",
+    "audio/voices/af-heart/speech/E.wav": "8aa01d80308de22d975a18602690f5e9cbeee7fbdb447e28253e4ba5ecbacc61",
+    "audio/voices/espeak-ng/speech/E.wav": "f37a9cdc29b7b1bf797cca603ef42dc7c9a230301970fba1096fa7109ad61a0e",
+  };
+  for (const [file, hash] of Object.entries(files)) assert.equal(sha256(file), hash);
+});
+
+test("am_michael A is the approved stressed eɪ pronunciation, and am_michael R stays", () => {
   assert.equal(
     sha256("audio/voices/am-michael/speech/A.wav"),
     "009db017f30c163b3279e5e4fa6a3f40f9537bce4bddffbcf285844ce9cde3af",
@@ -254,7 +276,7 @@ test("am_michael A is the approved stressed eɪ pronunciation, and am_michael I 
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/I.wav"),
-    "b867f7e27a7ae2066a4b1a105756b509d4d35593aa649e0b230b1560ebc12eef",
+    "45051fba1f0d5226b8890e6f708a09c70d7687638f2c8062cb5dd205452bc799",
   );
   assert.equal(
     sha256("audio/voices/am-michael/speech/R.wav"),
@@ -266,7 +288,7 @@ test("am_michael A is the approved stressed eɪ pronunciation, and am_michael I 
   );
   assert.equal(
     sha256("audio/voices/am-michael/sequences/digits.wav"),
-    "4332621c8876c49efc3e05a591372af9012c59a5f5d26f73da15438a6ee8b2f8",
+    "40f21e74de3af0346ca517fdbfedacd09586ee396b95a3e63bcffc90a6d44e69",
   );
 });
 
@@ -293,7 +315,7 @@ test("am_michael R is the approved stressed pronunciation, and the other R recor
   );
   assert.equal(
     sha256("audio/voices/am-michael/sequences/digits.wav"),
-    "4332621c8876c49efc3e05a591372af9012c59a5f5d26f73da15438a6ee8b2f8",
+    "40f21e74de3af0346ca517fdbfedacd09586ee396b95a3e63bcffc90a6d44e69",
   );
 });
 
