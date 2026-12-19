@@ -11,8 +11,9 @@ import {
   SEQUENCE_TAIL_SECONDS,
   unitSeconds,
 } from "./morse.js";
+import { TONE_AMPLITUDE } from "./loudness.js";
 
-export const TONE_AMPLITUDE = 0.5;
+export { TONE_AMPLITUDE };
 export const TONE_FADE_SECONDS = 0.005;
 
 export function silence(sampleCount) {
@@ -237,6 +238,47 @@ export function decodePcm16Wav(bytes) {
     samples[i] = view.getInt16(data.start + i * 2, true) / 32768;
   }
   return { sampleRate, samples };
+}
+
+export function rms(samples) {
+  if (!samples.length) return 0;
+  let sum = 0;
+  for (let i = 0; i < samples.length; i += 1) sum += samples[i] * samples[i];
+  return Math.sqrt(sum / samples.length);
+}
+
+/** Linear resample. Kokoro-82M speaks at 24000 Hz; the trainer stores 22050 Hz. */
+export function resampleLinear(samples, fromRate, toRate) {
+  assertSampleRate(fromRate);
+  assertSampleRate(toRate);
+  if (fromRate === toRate) return samples;
+  const outLength = Math.max(1, Math.round((samples.length * toRate) / fromRate));
+  const out = new Float32Array(outLength);
+  const last = samples.length - 1;
+  for (let i = 0; i < outLength; i += 1) {
+    const position = (i * fromRate) / toRate;
+    const left = Math.min(last, Math.floor(position));
+    const right = Math.min(last, left + 1);
+    const fraction = position - left;
+    out[i] = samples[left] * (1 - fraction) + samples[right] * fraction;
+  }
+  return out;
+}
+
+/**
+ * Scale a recording toward a target RMS. If that would push the peak past
+ * peakLimit, use the smaller gain so the file does not clip.
+ */
+export function scaleToRms(samples, targetRms, peakLimit = 0.95) {
+  const current = rms(samples);
+  if (!(current > 0) || !(targetRms > 0)) throw new Error("RMS must be positive");
+  let peak = 0;
+  for (let i = 0; i < samples.length; i += 1) peak = Math.max(peak, Math.abs(samples[i]));
+  let gain = targetRms / current;
+  if (peak * gain > peakLimit) gain = peakLimit / peak;
+  const out = new Float32Array(samples.length);
+  for (let i = 0; i < samples.length; i += 1) out[i] = samples[i] * gain;
+  return out;
 }
 
 export function secondsToSamples(seconds, sampleRate = SAMPLE_RATE) {

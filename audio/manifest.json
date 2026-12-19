@@ -1,64 +1,44 @@
 {
   "license": "CC-BY-4.0",
-  "attribution": "LaserHam’s Morse Trainer by TheLaserHam. Spoken names synthesized with eSpeak NG.",
-  "voice": {
-    "engine": "eSpeak NG",
-    "version": "eSpeak NG text-to-speech: 1.51  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data",
-    "package": "espeak-ng 1.51+dfsg-12build1",
-    "id": "en-us",
-    "name": "English (America)",
-    "voiceFile": "gmw/en-US",
-    "gender": "male",
-    "license": "GPL-3.0-or-later",
-    "arguments": [
-      "-v",
-      "en-us",
-      "-s",
-      "145",
-      "-p",
-      "42",
-      "-a",
-      "110"
-    ],
-    "spokenNames": {
-      "0": "zero",
-      "1": "one",
-      "2": "two",
-      "3": "three",
-      "4": "four",
-      "5": "five",
-      "6": "six",
-      "7": "seven",
-      "8": "eight",
-      "9": "nine",
-      "A": "ay",
-      "B": "bee",
-      "C": "see",
-      "D": "dee",
-      "E": "ee",
-      "F": "ef",
-      "G": "jee",
-      "H": "aitch",
-      "I": "eye",
-      "J": "jay",
-      "K": "kay",
-      "L": "ell",
-      "M": "em",
-      "N": "en",
-      "O": "oh",
-      "P": "pee",
-      "Q": "cue",
-      "R": "are",
-      "S": "ess",
-      "T": "tee",
-      "U": "you",
-      "V": "vee",
-      "W": "double-you",
-      "X": "ex",
-      "Y": "why",
-      "Z": "zee"
-    },
-    "outputLicense": "CC-BY-4.0"
+  "attribution": "LaserHam’s Morse Trainer by TheLaserHam. Spoken names synthesized with eSpeak NG and Kokoro-82M.",
+  "defaultVoice": "espeak-ng",
+  "spokenNames": {
+    "0": "zero",
+    "1": "one",
+    "2": "two",
+    "3": "three",
+    "4": "four",
+    "5": "five",
+    "6": "six",
+    "7": "seven",
+    "8": "eight",
+    "9": "nine",
+    "A": "ay",
+    "B": "bee",
+    "C": "see",
+    "D": "dee",
+    "E": "ee",
+    "F": "ef",
+    "G": "jee",
+    "H": "aitch",
+    "I": "eye",
+    "J": "jay",
+    "K": "kay",
+    "L": "ell",
+    "M": "em",
+    "N": "en",
+    "O": "oh",
+    "P": "pee",
+    "Q": "cue",
+    "R": "are",
+    "S": "ess",
+    "T": "tee",
+    "U": "you",
+    "V": "vee",
+    "W": "double-you",
+    "X": "ex",
+    "Y": "why",
+    "Z": "zee"
   },
   "defaults": {
     "wpm": 20,
@@ -68,258 +48,880 @@
     "endSeconds": 0.2,
     "sampleRate": 22050
   },
-  "characters": [
+  "loudness": "The Morse tone and each voice are set to the same K-weighted loudness (ITU-R BS.1770), measured on the sounding audio and not on the silent gaps. One gain is used for a whole voice. A gain that would push a peak above 0.95 stops there.",
+  "voices": [
     {
-      "character": "A",
-      "pattern": ".-",
-      "spoken": "ay",
-      "speech": "audio/speech/A.wav",
-      "mix": "audio/characters/A.wav"
+      "id": "espeak-ng",
+      "label": "eSpeak NG",
+      "detail": "English (America), voice en-us. The same voice this trainer started with.",
+      "engine": "eSpeak NG",
+      "engineVoice": "en-us",
+      "gender": "male",
+      "license": "GPL-3.0-or-later",
+      "outputLicense": "CC-BY-4.0",
+      "directory": "audio/voices/espeak-ng",
+      "version": "eSpeak NG text-to-speech: 1.51  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data",
+      "package": "espeak-ng 1.51+dfsg-12build1",
+      "repo": "https://github.com/espeak-ng/espeak-ng",
+      "nativeSampleRate": 22050,
+      "characters": [
+        {
+          "character": "A",
+          "pattern": ".-",
+          "spoken": "ay",
+          "speech": "audio/voices/espeak-ng/speech/A.wav",
+          "mix": "audio/voices/espeak-ng/characters/A.wav"
+        },
+        {
+          "character": "B",
+          "pattern": "-...",
+          "spoken": "bee",
+          "speech": "audio/voices/espeak-ng/speech/B.wav",
+          "mix": "audio/voices/espeak-ng/characters/B.wav"
+        },
+        {
+          "character": "C",
+          "pattern": "-.-.",
+          "spoken": "see",
+          "speech": "audio/voices/espeak-ng/speech/C.wav",
+          "mix": "audio/voices/espeak-ng/characters/C.wav"
+        },
+        {
+          "character": "D",
+          "pattern": "-..",
+          "spoken": "dee",
+          "speech": "audio/voices/espeak-ng/speech/D.wav",
+          "mix": "audio/voices/espeak-ng/characters/D.wav"
+        },
+        {
+          "character": "E",
+          "pattern": ".",
+          "spoken": "ee",
+          "speech": "audio/voices/espeak-ng/speech/E.wav",
+          "mix": "audio/voices/espeak-ng/characters/E.wav"
+        },
+        {
+          "character": "F",
+          "pattern": "..-.",
+          "spoken": "ef",
+          "speech": "audio/voices/espeak-ng/speech/F.wav",
+          "mix": "audio/voices/espeak-ng/characters/F.wav"
+        },
+        {
+          "character": "G",
+          "pattern": "--.",
+          "spoken": "jee",
+          "speech": "audio/voices/espeak-ng/speech/G.wav",
+          "mix": "audio/voices/espeak-ng/characters/G.wav"
+        },
+        {
+          "character": "H",
+          "pattern": "....",
+          "spoken": "aitch",
+          "speech": "audio/voices/espeak-ng/speech/H.wav",
+          "mix": "audio/voices/espeak-ng/characters/H.wav"
+        },
+        {
+          "character": "I",
+          "pattern": "..",
+          "spoken": "eye",
+          "speech": "audio/voices/espeak-ng/speech/I.wav",
+          "mix": "audio/voices/espeak-ng/characters/I.wav"
+        },
+        {
+          "character": "J",
+          "pattern": ".---",
+          "spoken": "jay",
+          "speech": "audio/voices/espeak-ng/speech/J.wav",
+          "mix": "audio/voices/espeak-ng/characters/J.wav"
+        },
+        {
+          "character": "K",
+          "pattern": "-.-",
+          "spoken": "kay",
+          "speech": "audio/voices/espeak-ng/speech/K.wav",
+          "mix": "audio/voices/espeak-ng/characters/K.wav"
+        },
+        {
+          "character": "L",
+          "pattern": ".-..",
+          "spoken": "ell",
+          "speech": "audio/voices/espeak-ng/speech/L.wav",
+          "mix": "audio/voices/espeak-ng/characters/L.wav"
+        },
+        {
+          "character": "M",
+          "pattern": "--",
+          "spoken": "em",
+          "speech": "audio/voices/espeak-ng/speech/M.wav",
+          "mix": "audio/voices/espeak-ng/characters/M.wav"
+        },
+        {
+          "character": "N",
+          "pattern": "-.",
+          "spoken": "en",
+          "speech": "audio/voices/espeak-ng/speech/N.wav",
+          "mix": "audio/voices/espeak-ng/characters/N.wav"
+        },
+        {
+          "character": "O",
+          "pattern": "---",
+          "spoken": "oh",
+          "speech": "audio/voices/espeak-ng/speech/O.wav",
+          "mix": "audio/voices/espeak-ng/characters/O.wav"
+        },
+        {
+          "character": "P",
+          "pattern": ".--.",
+          "spoken": "pee",
+          "speech": "audio/voices/espeak-ng/speech/P.wav",
+          "mix": "audio/voices/espeak-ng/characters/P.wav"
+        },
+        {
+          "character": "Q",
+          "pattern": "--.-",
+          "spoken": "cue",
+          "speech": "audio/voices/espeak-ng/speech/Q.wav",
+          "mix": "audio/voices/espeak-ng/characters/Q.wav"
+        },
+        {
+          "character": "R",
+          "pattern": ".-.",
+          "spoken": "are",
+          "speech": "audio/voices/espeak-ng/speech/R.wav",
+          "mix": "audio/voices/espeak-ng/characters/R.wav"
+        },
+        {
+          "character": "S",
+          "pattern": "...",
+          "spoken": "ess",
+          "speech": "audio/voices/espeak-ng/speech/S.wav",
+          "mix": "audio/voices/espeak-ng/characters/S.wav"
+        },
+        {
+          "character": "T",
+          "pattern": "-",
+          "spoken": "tee",
+          "speech": "audio/voices/espeak-ng/speech/T.wav",
+          "mix": "audio/voices/espeak-ng/characters/T.wav"
+        },
+        {
+          "character": "U",
+          "pattern": "..-",
+          "spoken": "you",
+          "speech": "audio/voices/espeak-ng/speech/U.wav",
+          "mix": "audio/voices/espeak-ng/characters/U.wav"
+        },
+        {
+          "character": "V",
+          "pattern": "...-",
+          "spoken": "vee",
+          "speech": "audio/voices/espeak-ng/speech/V.wav",
+          "mix": "audio/voices/espeak-ng/characters/V.wav"
+        },
+        {
+          "character": "W",
+          "pattern": ".--",
+          "spoken": "double-you",
+          "speech": "audio/voices/espeak-ng/speech/W.wav",
+          "mix": "audio/voices/espeak-ng/characters/W.wav"
+        },
+        {
+          "character": "X",
+          "pattern": "-..-",
+          "spoken": "ex",
+          "speech": "audio/voices/espeak-ng/speech/X.wav",
+          "mix": "audio/voices/espeak-ng/characters/X.wav"
+        },
+        {
+          "character": "Y",
+          "pattern": "-.--",
+          "spoken": "why",
+          "speech": "audio/voices/espeak-ng/speech/Y.wav",
+          "mix": "audio/voices/espeak-ng/characters/Y.wav"
+        },
+        {
+          "character": "Z",
+          "pattern": "--..",
+          "spoken": "zee",
+          "speech": "audio/voices/espeak-ng/speech/Z.wav",
+          "mix": "audio/voices/espeak-ng/characters/Z.wav"
+        },
+        {
+          "character": "0",
+          "pattern": "-----",
+          "spoken": "zero",
+          "speech": "audio/voices/espeak-ng/speech/0.wav",
+          "mix": "audio/voices/espeak-ng/characters/0.wav"
+        },
+        {
+          "character": "1",
+          "pattern": ".----",
+          "spoken": "one",
+          "speech": "audio/voices/espeak-ng/speech/1.wav",
+          "mix": "audio/voices/espeak-ng/characters/1.wav"
+        },
+        {
+          "character": "2",
+          "pattern": "..---",
+          "spoken": "two",
+          "speech": "audio/voices/espeak-ng/speech/2.wav",
+          "mix": "audio/voices/espeak-ng/characters/2.wav"
+        },
+        {
+          "character": "3",
+          "pattern": "...--",
+          "spoken": "three",
+          "speech": "audio/voices/espeak-ng/speech/3.wav",
+          "mix": "audio/voices/espeak-ng/characters/3.wav"
+        },
+        {
+          "character": "4",
+          "pattern": "....-",
+          "spoken": "four",
+          "speech": "audio/voices/espeak-ng/speech/4.wav",
+          "mix": "audio/voices/espeak-ng/characters/4.wav"
+        },
+        {
+          "character": "5",
+          "pattern": ".....",
+          "spoken": "five",
+          "speech": "audio/voices/espeak-ng/speech/5.wav",
+          "mix": "audio/voices/espeak-ng/characters/5.wav"
+        },
+        {
+          "character": "6",
+          "pattern": "-....",
+          "spoken": "six",
+          "speech": "audio/voices/espeak-ng/speech/6.wav",
+          "mix": "audio/voices/espeak-ng/characters/6.wav"
+        },
+        {
+          "character": "7",
+          "pattern": "--...",
+          "spoken": "seven",
+          "speech": "audio/voices/espeak-ng/speech/7.wav",
+          "mix": "audio/voices/espeak-ng/characters/7.wav"
+        },
+        {
+          "character": "8",
+          "pattern": "---..",
+          "spoken": "eight",
+          "speech": "audio/voices/espeak-ng/speech/8.wav",
+          "mix": "audio/voices/espeak-ng/characters/8.wav"
+        },
+        {
+          "character": "9",
+          "pattern": "----.",
+          "spoken": "nine",
+          "speech": "audio/voices/espeak-ng/speech/9.wav",
+          "mix": "audio/voices/espeak-ng/characters/9.wav"
+        }
+      ],
+      "sequences": [
+        {
+          "id": "koch-start",
+          "file": "audio/voices/espeak-ng/sequences/koch-start.wav",
+          "transcript": "audio/voices/espeak-ng/sequences/koch-start.txt"
+        },
+        {
+          "id": "koch-six",
+          "file": "audio/voices/espeak-ng/sequences/koch-six.wav",
+          "transcript": "audio/voices/espeak-ng/sequences/koch-six.txt"
+        },
+        {
+          "id": "letters",
+          "file": "audio/voices/espeak-ng/sequences/letters.wav",
+          "transcript": "audio/voices/espeak-ng/sequences/letters.txt"
+        },
+        {
+          "id": "digits",
+          "file": "audio/voices/espeak-ng/sequences/digits.wav",
+          "transcript": "audio/voices/espeak-ng/sequences/digits.txt"
+        }
+      ]
     },
     {
-      "character": "B",
-      "pattern": "-...",
-      "spoken": "bee",
-      "speech": "audio/speech/B.wav",
-      "mix": "audio/characters/B.wav"
+      "id": "af-heart",
+      "label": "af_heart",
+      "detail": "Kokoro-82M, American English, female.",
+      "engine": "Kokoro-82M",
+      "engineVoice": "af_heart",
+      "gender": "female",
+      "license": "Apache-2.0",
+      "outputLicense": "CC-BY-4.0",
+      "directory": "audio/voices/af-heart",
+      "version": "kokoro 0.9.4",
+      "package": "kokoro 0.9.4",
+      "repo": "hexgrad/Kokoro-82M",
+      "nativeSampleRate": 24000,
+      "characters": [
+        {
+          "character": "A",
+          "pattern": ".-",
+          "spoken": "ay",
+          "speech": "audio/voices/af-heart/speech/A.wav",
+          "mix": "audio/voices/af-heart/characters/A.wav"
+        },
+        {
+          "character": "B",
+          "pattern": "-...",
+          "spoken": "bee",
+          "speech": "audio/voices/af-heart/speech/B.wav",
+          "mix": "audio/voices/af-heart/characters/B.wav"
+        },
+        {
+          "character": "C",
+          "pattern": "-.-.",
+          "spoken": "see",
+          "speech": "audio/voices/af-heart/speech/C.wav",
+          "mix": "audio/voices/af-heart/characters/C.wav"
+        },
+        {
+          "character": "D",
+          "pattern": "-..",
+          "spoken": "dee",
+          "speech": "audio/voices/af-heart/speech/D.wav",
+          "mix": "audio/voices/af-heart/characters/D.wav"
+        },
+        {
+          "character": "E",
+          "pattern": ".",
+          "spoken": "ee",
+          "speech": "audio/voices/af-heart/speech/E.wav",
+          "mix": "audio/voices/af-heart/characters/E.wav"
+        },
+        {
+          "character": "F",
+          "pattern": "..-.",
+          "spoken": "ef",
+          "speech": "audio/voices/af-heart/speech/F.wav",
+          "mix": "audio/voices/af-heart/characters/F.wav"
+        },
+        {
+          "character": "G",
+          "pattern": "--.",
+          "spoken": "jee",
+          "speech": "audio/voices/af-heart/speech/G.wav",
+          "mix": "audio/voices/af-heart/characters/G.wav"
+        },
+        {
+          "character": "H",
+          "pattern": "....",
+          "spoken": "aitch",
+          "speech": "audio/voices/af-heart/speech/H.wav",
+          "mix": "audio/voices/af-heart/characters/H.wav"
+        },
+        {
+          "character": "I",
+          "pattern": "..",
+          "spoken": "eye",
+          "speech": "audio/voices/af-heart/speech/I.wav",
+          "mix": "audio/voices/af-heart/characters/I.wav"
+        },
+        {
+          "character": "J",
+          "pattern": ".---",
+          "spoken": "jay",
+          "speech": "audio/voices/af-heart/speech/J.wav",
+          "mix": "audio/voices/af-heart/characters/J.wav"
+        },
+        {
+          "character": "K",
+          "pattern": "-.-",
+          "spoken": "kay",
+          "speech": "audio/voices/af-heart/speech/K.wav",
+          "mix": "audio/voices/af-heart/characters/K.wav"
+        },
+        {
+          "character": "L",
+          "pattern": ".-..",
+          "spoken": "ell",
+          "speech": "audio/voices/af-heart/speech/L.wav",
+          "mix": "audio/voices/af-heart/characters/L.wav"
+        },
+        {
+          "character": "M",
+          "pattern": "--",
+          "spoken": "em",
+          "speech": "audio/voices/af-heart/speech/M.wav",
+          "mix": "audio/voices/af-heart/characters/M.wav"
+        },
+        {
+          "character": "N",
+          "pattern": "-.",
+          "spoken": "en",
+          "speech": "audio/voices/af-heart/speech/N.wav",
+          "mix": "audio/voices/af-heart/characters/N.wav"
+        },
+        {
+          "character": "O",
+          "pattern": "---",
+          "spoken": "oh",
+          "speech": "audio/voices/af-heart/speech/O.wav",
+          "mix": "audio/voices/af-heart/characters/O.wav"
+        },
+        {
+          "character": "P",
+          "pattern": ".--.",
+          "spoken": "pee",
+          "speech": "audio/voices/af-heart/speech/P.wav",
+          "mix": "audio/voices/af-heart/characters/P.wav"
+        },
+        {
+          "character": "Q",
+          "pattern": "--.-",
+          "spoken": "cue",
+          "speech": "audio/voices/af-heart/speech/Q.wav",
+          "mix": "audio/voices/af-heart/characters/Q.wav"
+        },
+        {
+          "character": "R",
+          "pattern": ".-.",
+          "spoken": "are",
+          "speech": "audio/voices/af-heart/speech/R.wav",
+          "mix": "audio/voices/af-heart/characters/R.wav"
+        },
+        {
+          "character": "S",
+          "pattern": "...",
+          "spoken": "ess",
+          "speech": "audio/voices/af-heart/speech/S.wav",
+          "mix": "audio/voices/af-heart/characters/S.wav"
+        },
+        {
+          "character": "T",
+          "pattern": "-",
+          "spoken": "tee",
+          "speech": "audio/voices/af-heart/speech/T.wav",
+          "mix": "audio/voices/af-heart/characters/T.wav"
+        },
+        {
+          "character": "U",
+          "pattern": "..-",
+          "spoken": "you",
+          "speech": "audio/voices/af-heart/speech/U.wav",
+          "mix": "audio/voices/af-heart/characters/U.wav"
+        },
+        {
+          "character": "V",
+          "pattern": "...-",
+          "spoken": "vee",
+          "speech": "audio/voices/af-heart/speech/V.wav",
+          "mix": "audio/voices/af-heart/characters/V.wav"
+        },
+        {
+          "character": "W",
+          "pattern": ".--",
+          "spoken": "double-you",
+          "speech": "audio/voices/af-heart/speech/W.wav",
+          "mix": "audio/voices/af-heart/characters/W.wav"
+        },
+        {
+          "character": "X",
+          "pattern": "-..-",
+          "spoken": "ex",
+          "speech": "audio/voices/af-heart/speech/X.wav",
+          "mix": "audio/voices/af-heart/characters/X.wav"
+        },
+        {
+          "character": "Y",
+          "pattern": "-.--",
+          "spoken": "why",
+          "speech": "audio/voices/af-heart/speech/Y.wav",
+          "mix": "audio/voices/af-heart/characters/Y.wav"
+        },
+        {
+          "character": "Z",
+          "pattern": "--..",
+          "spoken": "zee",
+          "speech": "audio/voices/af-heart/speech/Z.wav",
+          "mix": "audio/voices/af-heart/characters/Z.wav"
+        },
+        {
+          "character": "0",
+          "pattern": "-----",
+          "spoken": "zero",
+          "speech": "audio/voices/af-heart/speech/0.wav",
+          "mix": "audio/voices/af-heart/characters/0.wav"
+        },
+        {
+          "character": "1",
+          "pattern": ".----",
+          "spoken": "one",
+          "speech": "audio/voices/af-heart/speech/1.wav",
+          "mix": "audio/voices/af-heart/characters/1.wav"
+        },
+        {
+          "character": "2",
+          "pattern": "..---",
+          "spoken": "two",
+          "speech": "audio/voices/af-heart/speech/2.wav",
+          "mix": "audio/voices/af-heart/characters/2.wav"
+        },
+        {
+          "character": "3",
+          "pattern": "...--",
+          "spoken": "three",
+          "speech": "audio/voices/af-heart/speech/3.wav",
+          "mix": "audio/voices/af-heart/characters/3.wav"
+        },
+        {
+          "character": "4",
+          "pattern": "....-",
+          "spoken": "four",
+          "speech": "audio/voices/af-heart/speech/4.wav",
+          "mix": "audio/voices/af-heart/characters/4.wav"
+        },
+        {
+          "character": "5",
+          "pattern": ".....",
+          "spoken": "five",
+          "speech": "audio/voices/af-heart/speech/5.wav",
+          "mix": "audio/voices/af-heart/characters/5.wav"
+        },
+        {
+          "character": "6",
+          "pattern": "-....",
+          "spoken": "six",
+          "speech": "audio/voices/af-heart/speech/6.wav",
+          "mix": "audio/voices/af-heart/characters/6.wav"
+        },
+        {
+          "character": "7",
+          "pattern": "--...",
+          "spoken": "seven",
+          "speech": "audio/voices/af-heart/speech/7.wav",
+          "mix": "audio/voices/af-heart/characters/7.wav"
+        },
+        {
+          "character": "8",
+          "pattern": "---..",
+          "spoken": "eight",
+          "speech": "audio/voices/af-heart/speech/8.wav",
+          "mix": "audio/voices/af-heart/characters/8.wav"
+        },
+        {
+          "character": "9",
+          "pattern": "----.",
+          "spoken": "nine",
+          "speech": "audio/voices/af-heart/speech/9.wav",
+          "mix": "audio/voices/af-heart/characters/9.wav"
+        }
+      ],
+      "sequences": [
+        {
+          "id": "koch-start",
+          "file": "audio/voices/af-heart/sequences/koch-start.wav",
+          "transcript": "audio/voices/af-heart/sequences/koch-start.txt"
+        },
+        {
+          "id": "koch-six",
+          "file": "audio/voices/af-heart/sequences/koch-six.wav",
+          "transcript": "audio/voices/af-heart/sequences/koch-six.txt"
+        },
+        {
+          "id": "letters",
+          "file": "audio/voices/af-heart/sequences/letters.wav",
+          "transcript": "audio/voices/af-heart/sequences/letters.txt"
+        },
+        {
+          "id": "digits",
+          "file": "audio/voices/af-heart/sequences/digits.wav",
+          "transcript": "audio/voices/af-heart/sequences/digits.txt"
+        }
+      ]
     },
     {
-      "character": "C",
-      "pattern": "-.-.",
-      "spoken": "see",
-      "speech": "audio/speech/C.wav",
-      "mix": "audio/characters/C.wav"
-    },
-    {
-      "character": "D",
-      "pattern": "-..",
-      "spoken": "dee",
-      "speech": "audio/speech/D.wav",
-      "mix": "audio/characters/D.wav"
-    },
-    {
-      "character": "E",
-      "pattern": ".",
-      "spoken": "ee",
-      "speech": "audio/speech/E.wav",
-      "mix": "audio/characters/E.wav"
-    },
-    {
-      "character": "F",
-      "pattern": "..-.",
-      "spoken": "ef",
-      "speech": "audio/speech/F.wav",
-      "mix": "audio/characters/F.wav"
-    },
-    {
-      "character": "G",
-      "pattern": "--.",
-      "spoken": "jee",
-      "speech": "audio/speech/G.wav",
-      "mix": "audio/characters/G.wav"
-    },
-    {
-      "character": "H",
-      "pattern": "....",
-      "spoken": "aitch",
-      "speech": "audio/speech/H.wav",
-      "mix": "audio/characters/H.wav"
-    },
-    {
-      "character": "I",
-      "pattern": "..",
-      "spoken": "eye",
-      "speech": "audio/speech/I.wav",
-      "mix": "audio/characters/I.wav"
-    },
-    {
-      "character": "J",
-      "pattern": ".---",
-      "spoken": "jay",
-      "speech": "audio/speech/J.wav",
-      "mix": "audio/characters/J.wav"
-    },
-    {
-      "character": "K",
-      "pattern": "-.-",
-      "spoken": "kay",
-      "speech": "audio/speech/K.wav",
-      "mix": "audio/characters/K.wav"
-    },
-    {
-      "character": "L",
-      "pattern": ".-..",
-      "spoken": "ell",
-      "speech": "audio/speech/L.wav",
-      "mix": "audio/characters/L.wav"
-    },
-    {
-      "character": "M",
-      "pattern": "--",
-      "spoken": "em",
-      "speech": "audio/speech/M.wav",
-      "mix": "audio/characters/M.wav"
-    },
-    {
-      "character": "N",
-      "pattern": "-.",
-      "spoken": "en",
-      "speech": "audio/speech/N.wav",
-      "mix": "audio/characters/N.wav"
-    },
-    {
-      "character": "O",
-      "pattern": "---",
-      "spoken": "oh",
-      "speech": "audio/speech/O.wav",
-      "mix": "audio/characters/O.wav"
-    },
-    {
-      "character": "P",
-      "pattern": ".--.",
-      "spoken": "pee",
-      "speech": "audio/speech/P.wav",
-      "mix": "audio/characters/P.wav"
-    },
-    {
-      "character": "Q",
-      "pattern": "--.-",
-      "spoken": "cue",
-      "speech": "audio/speech/Q.wav",
-      "mix": "audio/characters/Q.wav"
-    },
-    {
-      "character": "R",
-      "pattern": ".-.",
-      "spoken": "are",
-      "speech": "audio/speech/R.wav",
-      "mix": "audio/characters/R.wav"
-    },
-    {
-      "character": "S",
-      "pattern": "...",
-      "spoken": "ess",
-      "speech": "audio/speech/S.wav",
-      "mix": "audio/characters/S.wav"
-    },
-    {
-      "character": "T",
-      "pattern": "-",
-      "spoken": "tee",
-      "speech": "audio/speech/T.wav",
-      "mix": "audio/characters/T.wav"
-    },
-    {
-      "character": "U",
-      "pattern": "..-",
-      "spoken": "you",
-      "speech": "audio/speech/U.wav",
-      "mix": "audio/characters/U.wav"
-    },
-    {
-      "character": "V",
-      "pattern": "...-",
-      "spoken": "vee",
-      "speech": "audio/speech/V.wav",
-      "mix": "audio/characters/V.wav"
-    },
-    {
-      "character": "W",
-      "pattern": ".--",
-      "spoken": "double-you",
-      "speech": "audio/speech/W.wav",
-      "mix": "audio/characters/W.wav"
-    },
-    {
-      "character": "X",
-      "pattern": "-..-",
-      "spoken": "ex",
-      "speech": "audio/speech/X.wav",
-      "mix": "audio/characters/X.wav"
-    },
-    {
-      "character": "Y",
-      "pattern": "-.--",
-      "spoken": "why",
-      "speech": "audio/speech/Y.wav",
-      "mix": "audio/characters/Y.wav"
-    },
-    {
-      "character": "Z",
-      "pattern": "--..",
-      "spoken": "zee",
-      "speech": "audio/speech/Z.wav",
-      "mix": "audio/characters/Z.wav"
-    },
-    {
-      "character": "0",
-      "pattern": "-----",
-      "spoken": "zero",
-      "speech": "audio/speech/0.wav",
-      "mix": "audio/characters/0.wav"
-    },
-    {
-      "character": "1",
-      "pattern": ".----",
-      "spoken": "one",
-      "speech": "audio/speech/1.wav",
-      "mix": "audio/characters/1.wav"
-    },
-    {
-      "character": "2",
-      "pattern": "..---",
-      "spoken": "two",
-      "speech": "audio/speech/2.wav",
-      "mix": "audio/characters/2.wav"
-    },
-    {
-      "character": "3",
-      "pattern": "...--",
-      "spoken": "three",
-      "speech": "audio/speech/3.wav",
-      "mix": "audio/characters/3.wav"
-    },
-    {
-      "character": "4",
-      "pattern": "....-",
-      "spoken": "four",
-      "speech": "audio/speech/4.wav",
-      "mix": "audio/characters/4.wav"
-    },
-    {
-      "character": "5",
-      "pattern": ".....",
-      "spoken": "five",
-      "speech": "audio/speech/5.wav",
-      "mix": "audio/characters/5.wav"
-    },
-    {
-      "character": "6",
-      "pattern": "-....",
-      "spoken": "six",
-      "speech": "audio/speech/6.wav",
-      "mix": "audio/characters/6.wav"
-    },
-    {
-      "character": "7",
-      "pattern": "--...",
-      "spoken": "seven",
-      "speech": "audio/speech/7.wav",
-      "mix": "audio/characters/7.wav"
-    },
-    {
-      "character": "8",
-      "pattern": "---..",
-      "spoken": "eight",
-      "speech": "audio/speech/8.wav",
-      "mix": "audio/characters/8.wav"
-    },
-    {
-      "character": "9",
-      "pattern": "----.",
-      "spoken": "nine",
-      "speech": "audio/speech/9.wav",
-      "mix": "audio/characters/9.wav"
+      "id": "am-michael",
+      "label": "am_michael",
+      "detail": "Kokoro-82M, American English, male.",
+      "engine": "Kokoro-82M",
+      "engineVoice": "am_michael",
+      "gender": "male",
+      "license": "Apache-2.0",
+      "outputLicense": "CC-BY-4.0",
+      "directory": "audio/voices/am-michael",
+      "version": "kokoro 0.9.4",
+      "package": "kokoro 0.9.4",
+      "repo": "hexgrad/Kokoro-82M",
+      "nativeSampleRate": 24000,
+      "characters": [
+        {
+          "character": "A",
+          "pattern": ".-",
+          "spoken": "ay",
+          "speech": "audio/voices/am-michael/speech/A.wav",
+          "mix": "audio/voices/am-michael/characters/A.wav"
+        },
+        {
+          "character": "B",
+          "pattern": "-...",
+          "spoken": "bee",
+          "speech": "audio/voices/am-michael/speech/B.wav",
+          "mix": "audio/voices/am-michael/characters/B.wav"
+        },
+        {
+          "character": "C",
+          "pattern": "-.-.",
+          "spoken": "see",
+          "speech": "audio/voices/am-michael/speech/C.wav",
+          "mix": "audio/voices/am-michael/characters/C.wav"
+        },
+        {
+          "character": "D",
+          "pattern": "-..",
+          "spoken": "dee",
+          "speech": "audio/voices/am-michael/speech/D.wav",
+          "mix": "audio/voices/am-michael/characters/D.wav"
+        },
+        {
+          "character": "E",
+          "pattern": ".",
+          "spoken": "ee",
+          "speech": "audio/voices/am-michael/speech/E.wav",
+          "mix": "audio/voices/am-michael/characters/E.wav"
+        },
+        {
+          "character": "F",
+          "pattern": "..-.",
+          "spoken": "ef",
+          "speech": "audio/voices/am-michael/speech/F.wav",
+          "mix": "audio/voices/am-michael/characters/F.wav"
+        },
+        {
+          "character": "G",
+          "pattern": "--.",
+          "spoken": "jee",
+          "speech": "audio/voices/am-michael/speech/G.wav",
+          "mix": "audio/voices/am-michael/characters/G.wav"
+        },
+        {
+          "character": "H",
+          "pattern": "....",
+          "spoken": "aitch",
+          "speech": "audio/voices/am-michael/speech/H.wav",
+          "mix": "audio/voices/am-michael/characters/H.wav"
+        },
+        {
+          "character": "I",
+          "pattern": "..",
+          "spoken": "eye",
+          "speech": "audio/voices/am-michael/speech/I.wav",
+          "mix": "audio/voices/am-michael/characters/I.wav"
+        },
+        {
+          "character": "J",
+          "pattern": ".---",
+          "spoken": "jay",
+          "speech": "audio/voices/am-michael/speech/J.wav",
+          "mix": "audio/voices/am-michael/characters/J.wav"
+        },
+        {
+          "character": "K",
+          "pattern": "-.-",
+          "spoken": "kay",
+          "speech": "audio/voices/am-michael/speech/K.wav",
+          "mix": "audio/voices/am-michael/characters/K.wav"
+        },
+        {
+          "character": "L",
+          "pattern": ".-..",
+          "spoken": "ell",
+          "speech": "audio/voices/am-michael/speech/L.wav",
+          "mix": "audio/voices/am-michael/characters/L.wav"
+        },
+        {
+          "character": "M",
+          "pattern": "--",
+          "spoken": "em",
+          "speech": "audio/voices/am-michael/speech/M.wav",
+          "mix": "audio/voices/am-michael/characters/M.wav"
+        },
+        {
+          "character": "N",
+          "pattern": "-.",
+          "spoken": "en",
+          "speech": "audio/voices/am-michael/speech/N.wav",
+          "mix": "audio/voices/am-michael/characters/N.wav"
+        },
+        {
+          "character": "O",
+          "pattern": "---",
+          "spoken": "oh",
+          "speech": "audio/voices/am-michael/speech/O.wav",
+          "mix": "audio/voices/am-michael/characters/O.wav"
+        },
+        {
+          "character": "P",
+          "pattern": ".--.",
+          "spoken": "pee",
+          "speech": "audio/voices/am-michael/speech/P.wav",
+          "mix": "audio/voices/am-michael/characters/P.wav"
+        },
+        {
+          "character": "Q",
+          "pattern": "--.-",
+          "spoken": "cue",
+          "speech": "audio/voices/am-michael/speech/Q.wav",
+          "mix": "audio/voices/am-michael/characters/Q.wav"
+        },
+        {
+          "character": "R",
+          "pattern": ".-.",
+          "spoken": "are",
+          "speech": "audio/voices/am-michael/speech/R.wav",
+          "mix": "audio/voices/am-michael/characters/R.wav"
+        },
+        {
+          "character": "S",
+          "pattern": "...",
+          "spoken": "ess",
+          "speech": "audio/voices/am-michael/speech/S.wav",
+          "mix": "audio/voices/am-michael/characters/S.wav"
+        },
+        {
+          "character": "T",
+          "pattern": "-",
+          "spoken": "tee",
+          "speech": "audio/voices/am-michael/speech/T.wav",
+          "mix": "audio/voices/am-michael/characters/T.wav"
+        },
+        {
+          "character": "U",
+          "pattern": "..-",
+          "spoken": "you",
+          "speech": "audio/voices/am-michael/speech/U.wav",
+          "mix": "audio/voices/am-michael/characters/U.wav"
+        },
+        {
+          "character": "V",
+          "pattern": "...-",
+          "spoken": "vee",
+          "speech": "audio/voices/am-michael/speech/V.wav",
+          "mix": "audio/voices/am-michael/characters/V.wav"
+        },
+        {
+          "character": "W",
+          "pattern": ".--",
+          "spoken": "double-you",
+          "speech": "audio/voices/am-michael/speech/W.wav",
+          "mix": "audio/voices/am-michael/characters/W.wav"
+        },
+        {
+          "character": "X",
+          "pattern": "-..-",
+          "spoken": "ex",
+          "speech": "audio/voices/am-michael/speech/X.wav",
+          "mix": "audio/voices/am-michael/characters/X.wav"
+        },
+        {
+          "character": "Y",
+          "pattern": "-.--",
+          "spoken": "why",
+          "speech": "audio/voices/am-michael/speech/Y.wav",
+          "mix": "audio/voices/am-michael/characters/Y.wav"
+        },
+        {
+          "character": "Z",
+          "pattern": "--..",
+          "spoken": "zee",
+          "speech": "audio/voices/am-michael/speech/Z.wav",
+          "mix": "audio/voices/am-michael/characters/Z.wav"
+        },
+        {
+          "character": "0",
+          "pattern": "-----",
+          "spoken": "zero",
+          "speech": "audio/voices/am-michael/speech/0.wav",
+          "mix": "audio/voices/am-michael/characters/0.wav"
+        },
+        {
+          "character": "1",
+          "pattern": ".----",
+          "spoken": "one",
+          "speech": "audio/voices/am-michael/speech/1.wav",
+          "mix": "audio/voices/am-michael/characters/1.wav"
+        },
+        {
+          "character": "2",
+          "pattern": "..---",
+          "spoken": "two",
+          "speech": "audio/voices/am-michael/speech/2.wav",
+          "mix": "audio/voices/am-michael/characters/2.wav"
+        },
+        {
+          "character": "3",
+          "pattern": "...--",
+          "spoken": "three",
+          "speech": "audio/voices/am-michael/speech/3.wav",
+          "mix": "audio/voices/am-michael/characters/3.wav"
+        },
+        {
+          "character": "4",
+          "pattern": "....-",
+          "spoken": "four",
+          "speech": "audio/voices/am-michael/speech/4.wav",
+          "mix": "audio/voices/am-michael/characters/4.wav"
+        },
+        {
+          "character": "5",
+          "pattern": ".....",
+          "spoken": "five",
+          "speech": "audio/voices/am-michael/speech/5.wav",
+          "mix": "audio/voices/am-michael/characters/5.wav"
+        },
+        {
+          "character": "6",
+          "pattern": "-....",
+          "spoken": "six",
+          "speech": "audio/voices/am-michael/speech/6.wav",
+          "mix": "audio/voices/am-michael/characters/6.wav"
+        },
+        {
+          "character": "7",
+          "pattern": "--...",
+          "spoken": "seven",
+          "speech": "audio/voices/am-michael/speech/7.wav",
+          "mix": "audio/voices/am-michael/characters/7.wav"
+        },
+        {
+          "character": "8",
+          "pattern": "---..",
+          "spoken": "eight",
+          "speech": "audio/voices/am-michael/speech/8.wav",
+          "mix": "audio/voices/am-michael/characters/8.wav"
+        },
+        {
+          "character": "9",
+          "pattern": "----.",
+          "spoken": "nine",
+          "speech": "audio/voices/am-michael/speech/9.wav",
+          "mix": "audio/voices/am-michael/characters/9.wav"
+        }
+      ],
+      "sequences": [
+        {
+          "id": "koch-start",
+          "file": "audio/voices/am-michael/sequences/koch-start.wav",
+          "transcript": "audio/voices/am-michael/sequences/koch-start.txt"
+        },
+        {
+          "id": "koch-six",
+          "file": "audio/voices/am-michael/sequences/koch-six.wav",
+          "transcript": "audio/voices/am-michael/sequences/koch-six.txt"
+        },
+        {
+          "id": "letters",
+          "file": "audio/voices/am-michael/sequences/letters.wav",
+          "transcript": "audio/voices/am-michael/sequences/letters.txt"
+        },
+        {
+          "id": "digits",
+          "file": "audio/voices/am-michael/sequences/digits.wav",
+          "transcript": "audio/voices/am-michael/sequences/digits.txt"
+        }
+      ]
     }
   ],
   "sequences": [
@@ -327,8 +929,6 @@
       "id": "koch-start",
       "title": "Koch start: K and M",
       "description": "Random groups using only the first two Koch characters.",
-      "file": "audio/sequences/koch-start.wav",
-      "transcript": "audio/sequences/koch-start.txt",
       "seed": "laserham-koch-start",
       "alphabet": [
         "K",
@@ -343,8 +943,6 @@
       "id": "koch-six",
       "title": "First six Koch characters",
       "description": "K, M, R, S, U, and A.",
-      "file": "audio/sequences/koch-six.wav",
-      "transcript": "audio/sequences/koch-six.txt",
       "seed": "laserham-koch-six",
       "alphabet": [
         "K",
@@ -363,8 +961,6 @@
       "id": "letters",
       "title": "Letters A to Z",
       "description": "Random groups from the full alphabet.",
-      "file": "audio/sequences/letters.wav",
-      "transcript": "audio/sequences/letters.txt",
       "seed": "laserham-letters",
       "alphabet": [
         "A",
@@ -403,8 +999,6 @@
       "id": "digits",
       "title": "Digits 0 to 9",
       "description": "Random groups from the digits.",
-      "file": "audio/sequences/digits.wav",
-      "transcript": "audio/sequences/digits.txt",
       "seed": "laserham-digits",
       "alphabet": [
         "0",

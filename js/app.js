@@ -4,18 +4,28 @@ import {
   CHARACTERS,
   DIGITS,
   KOCH_ORDER,
+  LETTERS,
   PRACTICE_SEQUENCES,
   generateSequence,
   kochAlphabet,
+  normalizeCharacter,
   patternMarks,
   patternWords,
   SAMPLE_RATE,
   unitMilliseconds,
 } from "./morse.js";
+import {
+  advanceContinuous,
+  continuousLimitLabel,
+  createContinuousRun,
+  formatRemaining,
+  startNamePause,
+} from "./continuous.js";
 import { createPlayer } from "./player.js";
 import { recordAttempt, sanitizeState, STORAGE_KEY, textScale } from "./progress.js";
 import { TEST_LENGTH, answersMatch, emptyTest, gradeAnswer, pickTestCharacter } from "./scoring.js";
 import { encodePcm16Wav, renderNamedCharacter, renderNamedSequence } from "./wav.js";
+import { VOICES, voiceById } from "./voices.js";
 
 const player = createPlayer();
 const els = Object.fromEntries(
@@ -23,7 +33,16 @@ const els = Object.fromEntries(
     "mode-listen",
     "mode-practice",
     "mode-test",
+    "mode-continuous",
+    "mode-letters",
     "mode-help",
+    "letter-panel",
+    "letter-grid",
+    "digit-grid",
+    "lesson",
+    "continuous-panel",
+    "continuous-limit",
+    "continuous-remaining",
     "koch-count",
     "koch-dec",
     "koch-inc",
@@ -50,6 +69,9 @@ const els = Object.fromEntries(
     "frequency-value",
     "gap",
     "gap-value",
+    "voice",
+    "voice-detail",
+    "voice-downloads",
     "text-dec",
     "text-inc",
     "text-value",
@@ -62,8 +84,6 @@ const els = Object.fromEntries(
     "sequence-download",
     "sequence-transcript",
     "download-current",
-    "character-files",
-    "sequence-files",
     "status",
     "keyboard-help",
   ].map((id) => [id, document.getElementById(id)]),
@@ -72,7 +92,7 @@ const els = Object.fromEntries(
 let state = loadState();
 let alphabet = kochAlphabet(state.settings.kochCount);
 let current = alphabet[0];
-let revealed = state.settings.mode === "listen";
+let revealed = showsCharacter(state.settings.mode);
 let playing = false;
 let playId = 0;
 let sequenceLabel = "";
@@ -80,10 +100,16 @@ let clearArmed = false;
 let lastSequence = null;
 let testPhase = "idle";
 let testPrompt = "";
+let continuousRun = null;
+let continuousTicker = null;
+let continuousPause = null;
+let continuousNote = "";
+let continuousLimitAnnounced = false;
 
 init();
 
 function init() {
+  buildPicker();
   applySettings();
   bind();
   populateDownloads();
@@ -112,17 +138,12 @@ function bind() {
   els["mode-listen"].addEventListener("click", () => setMode("listen"));
   els["mode-practice"].addEventListener("click", () => setMode("practice"));
   els["mode-test"].addEventListener("click", () => setMode("test"));
+  els["mode-continuous"].addEventListener("click", () => setMode("continuous"));
+  els["mode-letters"].addEventListener("click", () => setMode("letters"));
   els["koch-count"].addEventListener("input", () => setKoch(Number(els["koch-count"].value)));
   els["koch-dec"].addEventListener("click", () => setKoch(state.settings.kochCount - 1));
   els["koch-inc"].addEventListener("click", () => setKoch(state.settings.kochCount + 1));
-  els["play-button"].addEventListener("click", () => {
-    if (state.settings.mode === "test") {
-      void onTestPlay();
-      return;
-    }
-    if (playing) stopPlayback("Stopped.");
-    else void playCurrent();
-  });
+  els["play-button"].addEventListener("click", onPlayButton);
   els["next-button"].addEventListener("click", () => void playNext());
   els["test-answer"].addEventListener("input", onTestInput);
   els["knew-button"].addEventListener("click", () => mark(true));
@@ -130,6 +151,21 @@ function bind() {
   els.wpm.addEventListener("input", () => updateSound("wpm", Number(els.wpm.value)));
   els.frequency.addEventListener("input", () => updateSound("frequency", Number(els.frequency.value)));
   els.gap.addEventListener("input", () => updateSound("gap", Number(els.gap.value)));
+  els["continuous-limit"].addEventListener("change", () => {
+    state.settings.continuousMinutes = Number(els["continuous-limit"].value);
+    state.settings = sanitizeState(state).settings;
+    continuousNote = "";
+    persist();
+    applySettings();
+    render();
+  });
+  els.voice.addEventListener("change", () => {
+    state.settings.voice = els.voice.value;
+    state.settings = sanitizeState(state).settings;
+    persist();
+    applySettings();
+    populateDownloads();
+  });
   els["text-dec"].addEventListener("click", () => adjustText(-1));
   els["text-inc"].addEventListener("click", () => adjustText(1));
   els["clear-progress"].addEventListener("click", clearProgress);
@@ -146,9 +182,19 @@ function bind() {
   els["sequence-download"].addEventListener("click", () => void downloadSequence());
   els["download-current"].addEventListener("click", () => void downloadCurrent());
   document.addEventListener("keydown", onKeydown);
+  window.addEventListener("pagehide", () => {
+    const wasContinuous = Boolean(continuousRun?.running) || (playing && state.settings.mode === "continuous");
+    haltAudio();
+    render();
+    if (wasContinuous) setStatus("Continuous Play stopped.");
+  });
 }
 
 function onKeydown(event) {
+  if (state.settings.mode === "letters") {
+    onLettersKey(event);
+    return;
+  }
   if (state.settings.mode === "test") {
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
     if (event.target === els["test-answer"]) return;
@@ -163,8 +209,7 @@ function onKeydown(event) {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === " " || event.code === "Space") {
     event.preventDefault();
-    if (playing) stopPlayback("Stopped.");
-    else void playCurrent();
+    onPlayButton();
   } else if (event.key === "n" || event.key === "N") {
     event.preventDefault();
     void playNext();
@@ -176,11 +221,17 @@ function applySettings() {
   els["mode-listen"].setAttribute("aria-pressed", String(settings.mode === "listen"));
   els["mode-practice"].setAttribute("aria-pressed", String(settings.mode === "practice"));
   els["mode-test"].setAttribute("aria-pressed", String(settings.mode === "test"));
+  els["mode-continuous"].setAttribute("aria-pressed", String(settings.mode === "continuous"));
+  els["mode-letters"].setAttribute("aria-pressed", String(settings.mode === "letters"));
   els["koch-count"].value = String(settings.kochCount);
   els.wpm.value = String(settings.wpm);
   els.frequency.value = String(settings.frequency);
   els.gap.value = String(settings.gap);
   els["sequence-length"].value = String(settings.sequenceLength);
+  els["continuous-limit"].value = String(settings.continuousMinutes);
+  els.voice.value = settings.voice;
+  const selectedVoice = voiceById(settings.voice);
+  els["voice-detail"].textContent = `${selectedVoice.detail} Engine: ${selectedVoice.engine}. Engine license: ${selectedVoice.license}. The recording is CC BY 4.0.`;
   document.documentElement.dataset.text = String(settings.textSizeIndex);
   const dit = Math.round(unitMilliseconds(settings.wpm));
   els["wpm-value"].textContent = `${settings.wpm} WPM · ${dit} ms dit`;
@@ -195,7 +246,7 @@ function applySettings() {
 
 function render() {
   alphabet = kochAlphabet(state.settings.kochCount);
-  if (!alphabet.includes(current)) current = alphabet[0];
+  if (state.settings.mode !== "letters" && !alphabet.includes(current)) current = alphabet[0];
   applySettings();
   const count = state.settings.kochCount;
   els["koch-readout"].textContent = `${count} of ${KOCH_ORDER.length}`;
@@ -245,23 +296,48 @@ function render() {
   }
   els["session-label"].classList.toggle("is-correct", testing && testPhase === "feedback" && sequenceLabel === "Correct");
   els["session-label"].classList.toggle("is-miss", testing && testPhase === "feedback" && sequenceLabel === "Not quite");
+  const continuous = mode === "continuous";
+  const continuousActive = Boolean(continuousRun?.running);
   if (testing) {
     const label = testPlayLabel();
     els["play-button"].textContent = label;
     els["play-button"].disabled = testPhase === "feedback";
     els["play-button"].setAttribute("aria-label", label);
   } else {
+    const active = playing || continuousActive;
     els["play-button"].disabled = false;
-    els["play-button"].textContent = playing ? "Stop" : "Play";
-    els["play-button"].setAttribute("aria-label", playing ? "Stop audio" : "Play Morse, then the spoken name");
+    els["play-button"].textContent = active ? "Stop" : "Play";
+    const letters = mode === "letters";
+    const playLabel = continuous
+      ? active
+        ? "Stop Continuous Play"
+        : "Start Continuous Play"
+      : letters
+        ? active
+          ? "Stop"
+          : "Play the selected character"
+        : active
+          ? "Stop audio"
+          : "Play Morse, then the spoken name";
+    els["play-button"].setAttribute("aria-label", playLabel);
   }
-  els["next-button"].hidden = testing;
-  els["sequence-play"].disabled = playing || testing;
+  els["next-button"].hidden = testing || mode === "letters";
+  els["next-button"].disabled = continuousActive && continuousRun.limitReached(Date.now());
+  els["sequence-play"].disabled = playing || testing || continuousActive;
   els["download-current"].disabled = testing && testPhase === "question";
   els["score-row"].hidden = !practice;
   els["knew-button"].disabled = !practice || !revealed;
   els["missed-button"].disabled = !practice || !revealed;
   els["test-panel"].hidden = !testing;
+  els["continuous-panel"].hidden = !continuous;
+  els["continuous-limit"].disabled = continuousActive;
+  if (continuous && continuousActive) {
+    els["continuous-remaining"].textContent = formatRemaining(continuousRun.remainingMs(Date.now()));
+  } else if (continuous && continuousNote === "finished") {
+    els["continuous-remaining"].textContent = "Continuous Play finished.";
+  } else if (continuous) {
+    els["continuous-remaining"].textContent = `Time limit: ${continuousLimitLabel(state.settings.continuousMinutes)}.`;
+  }
   els["test-score"].textContent = showFinal
     ? `${state.test.score} out of ${TEST_LENGTH}`
     : `Score ${state.test.score}`;
@@ -271,7 +347,12 @@ function render() {
   els["mode-help"].textContent = modeHelp(mode);
   els["keyboard-help"].textContent = testing
     ? "Type a letter or digit. Replay hears the Morse again without showing the answer."
-    : "Keyboard: Space plays or stops. N plays the next character.";
+    : mode === "letters"
+      ? "Choose a letter or digit, or type it. Space plays or stops the selected character."
+      : continuous
+        ? "Keyboard: Space starts or stops Continuous Play. N plays the next character."
+        : "Keyboard: Space plays or stops. N plays the next character.";
+  markPicker(mode);
   const kind = DIGITS.includes(current) ? "Digit" : "Letter";
   const cardLabel = showFinal
     ? `Final score ${state.test.score} out of ${TEST_LENGTH}`
@@ -325,7 +406,7 @@ function setMode(mode) {
   haltAudio();
   testPhase = "idle";
   state.settings.mode = mode;
-  revealed = mode === "listen";
+  revealed = showsCharacter(mode);
   persist();
   render();
   if (mode === "test" && state.test.finished) {
@@ -336,6 +417,8 @@ function setMode(mode) {
     listen: "Listen mode. The character stays on screen.",
     practice: "Practice mode. The character stays hidden until its name.",
     test: "Test mode. Type the character. The name is spoken after you answer.",
+    continuous: "Continuous Play. Press Play. It plays the next character until the time limit.",
+    letters: "Letters. Choose a letter or digit to hear its Morse sound and spoken name.",
   };
   setStatus(messages[mode]);
 }
@@ -349,7 +432,7 @@ function setKoch(count) {
   state.settings.kochCount = next;
   alphabet = kochAlphabet(next);
   if (grew || !alphabet.includes(current)) current = alphabet[alphabet.length - 1];
-  revealed = state.settings.mode === "listen";
+  revealed = showsCharacter(state.settings.mode);
   if (state.settings.mode === "test") {
     testPhase = "idle";
     revealed = false;
@@ -414,6 +497,102 @@ function haltAudio() {
   playing = false;
   sequenceLabel = "";
   if (testPhase === "question" || testPhase === "feedback") testPhase = "idle";
+  abandonContinuous();
+  continuousNote = "";
+}
+
+function clearContinuousPause() {
+  if (continuousPause) {
+    continuousPause.cancel(clearTimeout);
+    continuousPause = null;
+  }
+}
+
+function abandonContinuous() {
+  if (continuousRun?.running) continuousRun.stopEarly();
+  clearContinuousPause();
+  if (continuousTicker !== null) {
+    clearInterval(continuousTicker);
+    continuousTicker = null;
+  }
+  continuousRun = null;
+  continuousLimitAnnounced = false;
+}
+
+function onPlayButton() {
+  if (state.settings.mode === "test") {
+    void onTestPlay();
+    return;
+  }
+  if (state.settings.mode === "continuous") {
+    if (continuousRun?.running || playing) stopContinuousEarly();
+    else startContinuous();
+    return;
+  }
+  if (playing) stopPlayback("Stopped.");
+  else void playCurrent();
+}
+
+function startContinuous() {
+  if (state.settings.mode !== "continuous") return;
+  disarmClear();
+  abandonContinuous();
+  continuousNote = "";
+  continuousRun = createContinuousRun({
+    minutes: state.settings.continuousMinutes,
+    startedAt: Date.now(),
+  });
+  continuousTicker = setInterval(refreshContinuousClock, 250);
+  refreshContinuousClock();
+  void playCurrent();
+}
+
+function stopContinuousEarly() {
+  const timed = Boolean(continuousRun?.running);
+  stopPlayback(timed ? "Continuous Play stopped." : "Stopped.");
+}
+
+function refreshContinuousClock() {
+  if (!continuousRun?.running) return;
+  const now = Date.now();
+  const remaining = continuousRun.remainingMs(now);
+  els["continuous-remaining"].textContent = formatRemaining(remaining);
+  const timeUp = continuousRun.limitReached(now);
+  els["next-button"].disabled = timeUp;
+  if (timeUp && continuousPause) {
+    finishContinuousAtLimit();
+    return;
+  }
+  if (timeUp && playing && !continuousLimitAnnounced) {
+    continuousLimitAnnounced = true;
+    setStatus("Time is up. Finishing this character.");
+  }
+}
+
+function scheduleContinuousPause() {
+  playing = false;
+  sequenceLabel = "";
+  clearContinuousPause();
+  render();
+  continuousPause = startNamePause(state.settings.gap, (delayMs, run) => setTimeout(run, delayMs), () => {
+    continuousPause = null;
+    if (!continuousRun?.running || state.settings.mode !== "continuous") return;
+    if (continuousRun.limitReached(Date.now())) {
+      finishContinuousAtLimit();
+      return;
+    }
+    void playAnotherCharacter();
+  });
+}
+
+function finishContinuousAtLimit() {
+  if (continuousRun?.running) continuousRun.characterFinished(Date.now());
+  abandonContinuous();
+  continuousNote = "finished";
+  playing = false;
+  sequenceLabel = "";
+  render();
+  setStatus("Continuous Play finished.");
 }
 
 function stopPlayback(status) {
@@ -430,6 +609,11 @@ async function playCurrent() {
 
 async function playNext() {
   if (state.settings.mode === "test") return;
+  if (continuousRun?.running && continuousRun.limitReached(Date.now())) return;
+  await playAnotherCharacter();
+}
+
+async function playAnotherCharacter() {
   disarmClear();
   const pool = kochAlphabet(state.settings.kochCount);
   const index = Math.floor(Math.random() * pool.length);
@@ -439,6 +623,10 @@ async function playNext() {
 
 async function playSequence() {
   if (state.settings.mode === "test") return;
+  if (continuousRun?.running) {
+    abandonContinuous();
+    continuousNote = "";
+  }
   disarmClear();
   const sequence = makeSequence();
   lastSequence = sequence;
@@ -447,28 +635,35 @@ async function playSequence() {
 }
 
 async function playList(characters, { single, settings }) {
+  clearContinuousPause();
   const id = ++playId;
   player.stop();
   playing = true;
   sequenceLabel = "";
-  if (settings.mode === "listen") current = characters[0];
-  revealed = settings.mode === "listen";
+  if (!continuousRun?.running) continuousNote = "";
+  const visible = showsCharacter(settings.mode);
+  if (visible) current = characters[0];
+  revealed = visible;
   render();
-  setStatus(settings.mode === "listen" ? `Playing ${current}.` : "Listen.");
+  setStatus(statusForCharacter(settings, single, current, ""));
   try {
     await player.playCharacters(characters, settings, {
       onMorse(character, index) {
         if (id !== playId) return;
         sequenceLabel = single ? "" : `${index + 1} of ${characters.length}`;
-        if (settings.mode === "listen") {
+        if (showsCharacter(settings.mode)) {
           current = character;
           revealed = true;
-          setStatus(single ? `Playing ${character}.` : `${sequenceLabel}, playing ${character}.`);
         } else {
           revealed = false;
-          setStatus(single ? "Listen." : `${sequenceLabel}. Listen.`);
         }
         render();
+        if (continuousRun?.running && continuousRun.limitReached(Date.now())) {
+          continuousLimitAnnounced = true;
+          setStatus("Time is up. Finishing this character.");
+        } else {
+          setStatus(statusForCharacter(settings, single, character, sequenceLabel));
+        }
       },
       onSpeech(character, index) {
         if (id !== playId) return;
@@ -476,10 +671,23 @@ async function playList(characters, { single, settings }) {
         revealed = true;
         sequenceLabel = single ? "" : `${index + 1} of ${characters.length}`;
         render();
-        setStatus(single ? character : `${index + 1} of ${characters.length}, ${character}`);
+        if (continuousRun?.running && continuousRun.limitReached(Date.now())) {
+          continuousLimitAnnounced = true;
+          setStatus("Time is up. Finishing this character.");
+        } else {
+          setStatus(single ? character : `${index + 1} of ${characters.length}, ${character}`);
+        }
       },
       onEnd() {
         if (id !== playId) return;
+        if (single && state.settings.mode === "continuous" && continuousRun?.running) {
+          const decision = advanceContinuous(continuousRun, Date.now(), () => {
+            scheduleContinuousPause();
+          });
+          if (decision.advance) return;
+          finishContinuousAtLimit();
+          return;
+        }
         playing = false;
         sequenceLabel = "";
         render();
@@ -490,6 +698,8 @@ async function playList(characters, { single, settings }) {
     if (id !== playId) return;
     playing = false;
     sequenceLabel = "";
+    abandonContinuous();
+    continuousNote = "";
     render();
     setStatus(error instanceof Error ? error.message : "Audio could not play.");
   }
@@ -504,7 +714,8 @@ function sameSettings(sequence) {
     saved.frequency === current.frequency &&
     saved.gap === current.gap &&
     saved.sequenceLength === current.sequenceLength &&
-    saved.kochCount === current.kochCount
+    saved.kochCount === current.kochCount &&
+    saved.voice === current.voice
   );
 }
 
@@ -522,7 +733,7 @@ function makeSequence() {
 async function downloadCurrent() {
   try {
     const settings = state.settings;
-    const samples = await player.speechSamples(current);
+    const samples = await player.speechSamples(current, settings.voice);
     const audio = renderNamedCharacter({
       character: current,
       wpm: settings.wpm,
@@ -532,7 +743,7 @@ async function downloadCurrent() {
       tailSeconds: 0,
       sampleRate: SAMPLE_RATE,
     });
-    const visible = state.settings.mode === "listen" || (revealed && state.settings.mode !== "test");
+    const visible = showsCharacter(state.settings.mode) || (revealed && state.settings.mode !== "test");
     const name = visible ? current : "practice";
     downloadBlob(`${downloadStem(name, settings)}.wav`, new Blob([encodePcm16Wav(audio)], { type: "audio/wav" }));
   } catch (error) {
@@ -549,7 +760,7 @@ async function downloadSequence() {
     const sequence = lastSequence;
     const cache = new Map();
     for (const character of new Set(sequence.characters)) {
-      cache.set(character, await player.speechSamples(character));
+      cache.set(character, await player.speechSamples(character, sequence.settings.voice));
     }
     const audio = renderNamedSequence({
       characters: sequence.characters,
@@ -569,7 +780,7 @@ async function downloadSequence() {
 }
 
 function downloadStem(name, settings) {
-  return `laserham-${name}-${settings.wpm}wpm-${settings.frequency}hz-${settings.gap.toFixed(1)}s`;
+  return `laserham-${settings.voice}-${name}-${settings.wpm}wpm-${settings.frequency}hz-${settings.gap.toFixed(1)}s`;
 }
 
 function downloadBlob(filename, blob) {
@@ -585,39 +796,55 @@ function downloadBlob(filename, blob) {
 }
 
 function populateDownloads() {
-  els["character-files"].replaceChildren(
-    ...CHARACTERS.map((character) => {
+  const root = els["voice-downloads"];
+  root.replaceChildren();
+  for (const voice of VOICES) {
+    const section = document.createElement("section");
+    section.className = "voice-pack";
+    const title = document.createElement("h3");
+    title.textContent = voice.label;
+    const detail = document.createElement("p");
+    detail.textContent = `${voice.detail} These files use this voice.`;
+    const charactersHeading = document.createElement("h4");
+    charactersHeading.textContent = "Characters";
+    const files = document.createElement("ul");
+    files.className = "files";
+    for (const character of CHARACTERS) {
       const item = document.createElement("li");
       const link = document.createElement("a");
-      link.href = `audio/characters/${character}.wav`;
-      link.download = `laserham-${character}.wav`;
+      link.href = `${voice.directory}/characters/${character}.wav`;
+      link.download = `laserham-${voice.id}-${character}.wav`;
       link.textContent = character;
       item.append(link);
-      return item;
-    }),
-  );
-  els["sequence-files"].replaceChildren(
-    ...PRACTICE_SEQUENCES.map((sequence) => {
+      files.append(item);
+    }
+    const sequencesHeading = document.createElement("h4");
+    sequencesHeading.textContent = "Practice sequences";
+    const sequences = document.createElement("ul");
+    sequences.className = "sequences";
+    for (const sequence of PRACTICE_SEQUENCES) {
       const item = document.createElement("li");
-      const title = document.createElement("h3");
-      title.textContent = sequence.title;
+      const heading = document.createElement("h3");
+      heading.textContent = sequence.title;
       const description = document.createElement("p");
       description.textContent = `${sequence.description} ${sequence.length} characters.`;
       const audio = document.createElement("a");
-      audio.href = `audio/sequences/${sequence.id}.wav`;
+      audio.href = `${voice.directory}/sequences/${sequence.id}.wav`;
       audio.download = "";
       audio.textContent = "Audio";
       const transcript = document.createElement("a");
-      transcript.href = `audio/sequences/${sequence.id}.txt`;
+      transcript.href = `${voice.directory}/sequences/${sequence.id}.txt`;
       transcript.download = "";
       transcript.textContent = "Transcript";
       const links = document.createElement("p");
       links.className = "link-row";
       links.append(audio, transcript);
-      item.append(title, description, links);
-      return item;
-    }),
-  );
+      item.append(heading, description, links);
+      sequences.append(item);
+    }
+    section.append(title, detail, charactersHeading, files, sequencesHeading, sequences);
+    root.append(section);
+  }
 }
 
 function formatGap(gap) {
@@ -630,10 +857,84 @@ function setStatus(message) {
   els.status.textContent = message;
 }
 
+function showsCharacter(mode) {
+  return mode === "listen" || mode === "continuous" || mode === "letters";
+}
+
+function buildPicker() {
+  fillPicker(els["letter-grid"], LETTERS, "Letter");
+  fillPicker(els["digit-grid"], DIGITS, "Digit");
+}
+
+function fillPicker(root, characters, kind) {
+  root.replaceChildren(
+    ...characters.map((character) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "picker-key";
+      button.dataset.character = character;
+      button.textContent = character;
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", `${kind} ${character}`);
+      button.addEventListener("click", () => playChosen(character));
+      return button;
+    }),
+  );
+}
+
+function markPicker(mode) {
+  const picking = mode === "letters";
+  els["letter-panel"].hidden = !picking;
+  els.lesson.hidden = picking;
+  if (!picking) return;
+  for (const button of els["letter-panel"].querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.character === current));
+  }
+}
+
+function playChosen(character) {
+  if (state.settings.mode !== "letters") return;
+  disarmClear();
+  current = normalizeCharacter(character);
+  revealed = true;
+  void playList([current], { single: true, settings: { ...state.settings } });
+}
+
+function onLettersKey(event) {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+  const tag = event.target?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+  if (event.key === " " || event.code === "Space") {
+    event.preventDefault();
+    onPlayButton();
+    return;
+  }
+  if (event.key.length !== 1) return;
+  const character = event.key.toUpperCase();
+  if (!LETTERS.includes(character) && !DIGITS.includes(character)) return;
+  event.preventDefault();
+  playChosen(character);
+}
+
+function statusForCharacter(settings, single, character, label) {
+  if (!showsCharacter(settings.mode)) {
+    if (single || !label) return "Listen.";
+    return `${label}. Listen.`;
+  }
+  if (single || !label) return `Playing ${character}.`;
+  return `${label}, playing ${character}.`;
+}
+
 function modeHelp(mode) {
   if (mode === "practice") return "Practice hides the character until the name is spoken.";
   if (mode === "test") {
     return `Test hides the character until you type it. Each test is ${TEST_LENGTH} attempts from this lesson. A correct answer adds one. The name plays after you answer.`;
+  }
+  if (mode === "continuous") {
+    return "Continuous Play keeps the character on screen. After each spoken name, a pause longer than the gap comes before the next Morse sound, so the name stays with the Morse you just heard. It plays until the time limit. A character already playing finishes when time is up. Press Stop to end sooner.";
+  }
+  if (mode === "letters") {
+    return "Letters shows every letter and digit. Choose one to hear its Morse sound, the gap, then its spoken name.";
   }
   return "Listen keeps the character on screen. The spoken name follows the Morse.";
 }
@@ -754,7 +1055,7 @@ async function playTestSpeech() {
     void beginQuestion();
   };
   try {
-    await player.playSpeech(prompt, { onEnd: advance });
+    await player.playSpeech(prompt, state.settings.voice, { onEnd: advance });
   } catch (error) {
     if (id !== playId) return;
     playing = false;

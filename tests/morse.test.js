@@ -7,6 +7,8 @@ import {
   LETTERS,
   MORSE,
   SPOKEN_NAMES,
+  espeakSpokenText,
+  kokoroSpokenText,
   eventSamples,
   morseDurationSeconds,
   morseEvents,
@@ -149,6 +151,44 @@ test("spoken names cover every character once", () => {
   }
   assert.equal(SPOKEN_NAMES.Z, "zee");
   assert.equal(SPOKEN_NAMES[0], "zero");
+  assert.equal(SPOKEN_NAMES.R, "are");
+  assert.equal(kokoroSpokenText("am_michael", "R"), "ar");
+  assert.equal(kokoroSpokenText("am_michael", "r"), "ar");
+  assert.equal(kokoroSpokenText("af_heart", "R"), "are");
+  assert.equal(kokoroSpokenText("am_michael", "K"), "kay");
+  assert.equal(kokoroSpokenText("af_heart", "K"), "[kay](/keɪ/)");
+  assert.equal(kokoroSpokenText("af_heart", "k"), "[kay](/keɪ/)");
+  assert.equal(kokoroSpokenText("af_heart", "A"), "[ay](/ˈeɪ/)");
+  assert.equal(kokoroSpokenText("af_heart", "a"), "[ay](/ˈeɪ/)");
+  assert.equal(kokoroSpokenText("am_michael", "A"), "[ay](/ˈeɪ/)");
+  assert.equal(kokoroSpokenText("am_michael", "a"), "[ay](/ˈeɪ/)");
+  assert.equal(kokoroSpokenText("af_heart", "I"), "eye");
+  assert.equal(kokoroSpokenText("af_heart", "H"), "aitch, okay");
+  assert.equal(kokoroSpokenText("af_heart", "h"), "aitch, okay");
+  assert.equal(kokoroSpokenText("am_michael", "H"), "[aitch](/ˈeɪʧ/)");
+  assert.equal(kokoroSpokenText("am_michael", "h"), "[aitch](/ˈeɪʧ/)");
+  assert.equal(kokoroSpokenText("am_michael", "I"), "[eye](/ˈaɪ/)");
+  assert.equal(kokoroSpokenText("am_michael", "E"), "letter E");
+  assert.equal(kokoroSpokenText("am_michael", "O"), "[oh](/oʊ/)");
+  assert.equal(kokoroSpokenText("am_michael", "o"), "[oh](/oʊ/)");
+  assert.equal(kokoroSpokenText("af_heart", "6"), "6.");
+  assert.equal(kokoroSpokenText("af_heart", "9"), "9.");
+  assert.equal(kokoroSpokenText("am_michael", "6"), "number six");
+  assert.equal(kokoroSpokenText("am_michael", "9"), "nine");
+  assert.equal(kokoroSpokenText("af_heart", "E"), "ee");
+  assert.equal(kokoroSpokenText("af_heart", "O"), "oh");
+  assert.equal(espeakSpokenText("H"), "aitch");
+  assert.equal(espeakSpokenText("6"), "six");
+  assert.equal(espeakSpokenText("9"), "nine");
+  assert.equal(SPOKEN_NAMES.H, "aitch");
+  assert.equal(SPOKEN_NAMES[6], "six");
+  assert.equal(SPOKEN_NAMES[9], "nine");
+  assert.equal(SPOKEN_NAMES.K, "kay");
+  assert.equal(SPOKEN_NAMES.A, "ay");
+  assert.equal(espeakSpokenText("A"), "eigh");
+  assert.equal(espeakSpokenText("a"), "eigh");
+  assert.equal(espeakSpokenText("I"), "eye");
+  assert.equal(espeakSpokenText("K"), "kay");
 });
 
 test("the character set is A to Z and 0 to 9", () => {

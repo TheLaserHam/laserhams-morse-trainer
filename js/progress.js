@@ -8,7 +8,9 @@ import {
   KOCH_ORDER,
   normalizeCharacter,
 } from "./morse.js";
+import { DEFAULT_CONTINUOUS_MINUTES, isContinuousMinutes } from "./continuous.js";
 import { TEST_LENGTH, emptyTest } from "./scoring.js";
+import { DEFAULT_VOICE_ID, isKnownVoice } from "./voices.js";
 
 export const STORAGE_KEY = "laserham-morse-trainer.v1";
 
@@ -22,6 +24,7 @@ export const LIMITS = Object.freeze({
 export const TEXT_SCALES = Object.freeze([0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]);
 export const SEQUENCE_LENGTHS = Object.freeze([10, 20, 40]);
 const MAX_COUNT = 100000;
+const MODES = Object.freeze(["listen", "practice", "test", "continuous", "letters"]);
 
 export function defaultSettings() {
   return {
@@ -32,6 +35,8 @@ export function defaultSettings() {
     kochCount: 2,
     mode: "listen",
     sequenceLength: 20,
+    voice: DEFAULT_VOICE_ID,
+    continuousMinutes: DEFAULT_CONTINUOUS_MINUTES,
   };
 }
 
@@ -58,11 +63,15 @@ export function sanitizeSettings(input) {
   const kochCount = Math.round(
     clampNumber(source.kochCount, LIMITS.koch.min, LIMITS.koch.max, fallback.kochCount),
   );
-  const mode = source.mode === "practice" || source.mode === "test" ? source.mode : "listen";
+  const mode = MODES.includes(source.mode) ? source.mode : "listen";
   const sequenceLength = SEQUENCE_LENGTHS.includes(source.sequenceLength)
     ? source.sequenceLength
     : fallback.sequenceLength;
-  return { wpm, frequency, gap, textSizeIndex, kochCount, mode, sequenceLength };
+  const voice = isKnownVoice(source.voice) ? source.voice : fallback.voice;
+  const continuousMinutes = isContinuousMinutes(source.continuousMinutes)
+    ? Number(source.continuousMinutes)
+    : fallback.continuousMinutes;
+  return { wpm, frequency, gap, textSizeIndex, kochCount, mode, sequenceLength, voice, continuousMinutes };
 }
 
 function sanitizeCount(value) {

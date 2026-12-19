@@ -1,0 +1,13 @@
+LaserHam’s Morse Trainer
+Letters A to Z (am_michael)
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+Attribution: “LaserHam’s Morse Trainer” by TheLaserHam, Spoken with Kokoro-82M voice am_michael. Kokoro-82M is Apache 2.0. These recordings are CC BY 4.0.
+Full license: https://creativecommons.org/licenses/by/4.0/
+
+Morse: 20 WPM, 600 Hz.
+Gap before the spoken name: 0.3 seconds.
+Pause after the name: 0.75 seconds.
+Groups are for reading. The audio uses the same pause after every name.
+
+VJDOA HKRTW KZGQP KNEUZ MOODH WEKJD

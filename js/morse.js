@@ -137,6 +137,55 @@ export function spokenName(character) {
   return SPOKEN_NAMES[key];
 }
 
+/**
+ * Kokoro text when a voice should not use the shared spelling.
+ * am_michael says "are" as unstressed ɑɹ, with a dark start. "ar" is the stressed ˈɑɹ.
+ * am_michael says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose, the same input as af_heart's A.
+ * am_michael's H is [aitch](/ˈeɪʧ/), I is [eye](/ˈaɪ/), and O is [oh](/oʊ/). E and 6 use "letter E" and "number six", then a cut.
+ * af_heart says "kay" as kˈA, with a burst George heard as "tay". [kay](/keɪ/) is keɪ with no stress mark.
+ * af_heart says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose.
+ * af_heart says "aitch" with an extra syllable. "aitch, okay" is the reading George chose, then trimmed.
+ * af_heart says "six" and "nine" with a trailing sound. "6." and "9." are the readings George chose.
+ * eSpeak NG reads "ay" as ˈaɪ, the same sound as "eye". The spelling "eigh" is the ˈeɪ George chose.
+ * Each override is one character of one voice.
+ */
+export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
+  am_michael: Object.freeze({
+    A: "[ay](/ˈeɪ/)",
+    E: "letter E",
+    H: "[aitch](/ˈeɪʧ/)",
+    I: "[eye](/ˈaɪ/)",
+    O: "[oh](/oʊ/)",
+    R: "ar",
+    6: "number six",
+  }),
+  af_heart: Object.freeze({
+    A: "[ay](/ˈeɪ/)",
+    H: "aitch, okay",
+    K: "[kay](/keɪ/)",
+    6: "6.",
+    9: "9.",
+  }),
+});
+
+/** eSpeak NG text when it should not use the shared spelling. */
+export const ESPEAK_SPOKEN_OVERRIDES = Object.freeze({
+  A: "eigh",
+});
+
+export function espeakSpokenText(character) {
+  const key = normalizeCharacter(character);
+  if (Object.prototype.hasOwnProperty.call(ESPEAK_SPOKEN_OVERRIDES, key)) return ESPEAK_SPOKEN_OVERRIDES[key];
+  return SPOKEN_NAMES[key];
+}
+
+export function kokoroSpokenText(engineVoice, character) {
+  const key = normalizeCharacter(character);
+  const overrides = KOKORO_SPOKEN_OVERRIDES[engineVoice];
+  if (overrides && Object.prototype.hasOwnProperty.call(overrides, key)) return overrides[key];
+  return SPOKEN_NAMES[key];
+}
+
 export function patternOf(character) {
   return MORSE[normalizeCharacter(character)];
 }

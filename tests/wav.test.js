@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { morseDurationSeconds } from "../js/morse.js";
+import { TONE_AMPLITUDE } from "../js/loudness.js";
 import {
   decodePcm16Wav,
   encodePcm16Wav,
   renderMorse,
   renderNamedCharacter,
   renderNamedSequence,
+  resampleLinear,
+  rms,
+  scaleToRms,
   trimSilence,
 } from "../js/wav.js";
 
@@ -16,15 +20,15 @@ test("a rendered dit has the PARIS length and fades to silence at both ends", ()
   assert.equal(dit[0], 0);
   assert.ok(Math.abs(dit[dit.length - 1]) < 1e-3);
   const peak = dit.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
-  assert.ok(peak > 0.45 && peak <= 0.5);
+  assert.ok(peak > TONE_AMPLITUDE * 0.98 && peak <= TONE_AMPLITUDE + 1e-9);
 });
 
 test("element gaps are silent and PARIS at 20 WPM is exactly 3 seconds", () => {
   const letterA = renderMorse("A", { wpm: 20, frequency: 600, sampleRate: 22050 });
   assert.equal(letterA.length, 5 * 1323);
   for (let i = 1323; i < 1323 * 2; i += 1) assert.equal(letterA[i], 0);
-  assert.ok(peakOf(letterA, 0, 1323) > 0.4);
-  assert.ok(peakOf(letterA, 1323 * 2, letterA.length) > 0.4);
+  assert.ok(peakOf(letterA, 0, 1323) > TONE_AMPLITUDE * 0.98);
+  assert.ok(peakOf(letterA, 1323 * 2, letterA.length) > TONE_AMPLITUDE * 0.98);
 
   const paris = renderMorse("PARIS ", { wpm: 20, frequency: 600, sampleRate: 22050 });
   assert.equal(paris.length, 66150);
@@ -109,6 +113,20 @@ test("WAV files round-trip as mono 16-bit PCM", () => {
   assert.ok(Math.abs(decoded.samples[2] + 0.5) < 0.001);
   assert.ok(decoded.samples[3] > 0.99);
   assert.ok(decoded.samples[4] < -0.99);
+});
+
+test("resampling keeps a steady tone and loudness matching does not clip", () => {
+  const source = new Float32Array(24000);
+  source.fill(0.2);
+  const resampled = resampleLinear(source, 24000, 22050);
+  assert.equal(resampled.length, 22050);
+  assert.ok(Math.abs(resampled[100] - 0.2) < 1e-6);
+  const quiet = new Float32Array([0.1, -0.1, 0.1, -0.1]);
+  const matched = scaleToRms(quiet, rms(source));
+  let peak = 0;
+  for (const sample of matched) peak = Math.max(peak, Math.abs(sample));
+  assert.ok(peak <= 0.95);
+  assert.ok(Math.abs(rms(matched) - rms(source)) < 1e-6);
 });
 
 test("the WAV reader rejects a file that is not mono 16-bit PCM", () => {

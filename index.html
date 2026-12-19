@@ -32,6 +32,8 @@
           <li>The spoken name follows. Start with a short gap. Lengthen it when you want to name the character before you hear the answer.</li>
           <li>Begin with K and M. Add the next character when you know the ones already in the lesson.</li>
           <li>In Test, type the character before its name is spoken. A test is 50 attempts. Each correct answer adds one to the score.</li>
+          <li>In Continuous Play, press Play. After each spoken name there is a pause longer than the gap, then the next character from this lesson. The name stays with the Morse you just heard. Choose 1, 2, 5, or 10 minutes. When time is up, the character already playing finishes, and then it stops. Press Stop to end sooner.</li>
+          <li>In Letters, choose any letter or digit. You hear its Morse sound, the gap, then its spoken name.</li>
         </ol>
         <p>Nothing you do here is sent anywhere. Scores and settings stay in this browser.</p>
       </section>
@@ -42,10 +44,19 @@
           <button type="button" id="mode-listen" aria-pressed="true">Listen</button>
           <button type="button" id="mode-practice" aria-pressed="false">Practice</button>
           <button type="button" id="mode-test" aria-pressed="false">Test</button>
+          <button type="button" id="mode-continuous" aria-pressed="false">Continuous Play</button>
+          <button type="button" id="mode-letters" aria-pressed="false">Letters</button>
         </div>
         <p class="help" id="mode-help">Listen keeps the character on screen. The spoken name follows the Morse.</p>
 
-        <div class="lesson">
+        <div id="letter-panel" class="picker" hidden>
+          <h3 id="letter-heading">Letters</h3>
+          <div id="letter-grid" class="picker-grid" role="group" aria-labelledby="letter-heading"></div>
+          <h3 id="digit-heading">Digits</h3>
+          <div id="digit-grid" class="picker-grid" role="group" aria-labelledby="digit-heading"></div>
+        </div>
+
+        <div class="lesson" id="lesson">
           <div class="control-label">
             <label for="koch-count">Characters in this lesson</label>
             <span id="koch-readout">2 of 36</span>
@@ -71,6 +82,16 @@
           <button type="button" class="secondary" id="next-button">Next</button>
           <button type="button" class="secondary" id="download-current">Download this sound</button>
         </div>
+        <div id="continuous-panel" class="continuous-panel" hidden>
+          <label for="continuous-limit">Time limit</label>
+          <select id="continuous-limit">
+            <option value="1">1 minute</option>
+            <option value="2" selected>2 minutes</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+          </select>
+          <p id="continuous-remaining" class="continuous-remaining">Time limit: 2 minutes.</p>
+        </div>
         <div id="test-panel" class="test-panel" hidden>
           <p id="test-score" class="test-score">Score 0</p>
           <p id="test-count" class="help">50 attempts</p>
@@ -87,6 +108,15 @@
 
       <section aria-labelledby="controls-heading">
         <h2 id="controls-heading">Sound and text</h2>
+        <div class="control">
+          <label for="voice">Voice</label>
+          <select id="voice">
+            <option value="espeak-ng">eSpeak NG</option>
+            <option value="af-heart">af_heart</option>
+            <option value="am-michael">am_michael</option>
+          </select>
+          <p id="voice-detail" class="help">English (America), voice en-us. The same voice this trainer started with.</p>
+        </div>
         <div class="control">
           <div class="control-label">
             <label for="wpm">Character speed</label>
@@ -153,18 +183,15 @@
 
       <section aria-labelledby="downloads-heading">
         <h2 id="downloads-heading">Download audio</h2>
-        <p>These files use the same voice and the same Morse sounds as the trainer. Each character file is the Morse sound, a 0.3 second gap, then the spoken name. Practice sequences do that for a whole group, with a short pause after each name.</p>
-        <h3>Characters</h3>
-        <ul id="character-files" class="files"></ul>
-        <h3>Practice sequences</h3>
-        <ul id="sequence-files" class="sequences"></ul>
+        <p>Each voice has its own files, made at 20 WPM, 600 Hz, and a 0.3 second gap. A character file is the Morse sound, the gap, then that voice saying the name. Practice sequences do that for a whole group. The voice you pick above is the one the player uses. These links stay available for all three.</p>
+        <div id="voice-downloads"></div>
       </section>
 
       <section aria-labelledby="about-heading">
         <h2 id="about-heading">Timing, privacy, and licenses</h2>
-        <p>International Morse: a dit is 1 unit, a dah is 3, and the gap inside a character is 1. Speed is the standard PARIS word, so 20 words per minute makes a dit 60 milliseconds. The tone in the page is a sine wave. The spoken names were synthesized once with eSpeak NG, English (America), voice <code>en-us</code>, and shipped as audio files so every device says them the same way.</p>
+        <p>International Morse: a dit is 1 unit, a dah is 3, and the gap inside a character is 1. Speed is the standard PARIS word, so 20 words per minute makes a dit 60 milliseconds. The tone in the page is a sine wave. Spoken names were synthesized once, with eSpeak NG or Kokoro-82M, and shipped as audio files so every device hears the voice you picked.</p>
         <p>There is no account, no analytics, and no third-party request. Progress is stored with <code>localStorage</code> in this browser only.</p>
-        <p>The code is <a href="LICENSE">MIT</a>. The audio is <a href="LICENSE-AUDIO">Creative Commons Attribution 4.0</a>. Attribution: “LaserHam’s Morse Trainer” by TheLaserHam, spoken with eSpeak NG.</p>
+        <p>The code is <a href="LICENSE">MIT</a>. The audio is <a href="LICENSE-AUDIO">Creative Commons Attribution 4.0</a>. Attribution: “LaserHam’s Morse Trainer” by TheLaserHam, spoken with eSpeak NG and Kokoro-82M.</p>
         <details>
           <summary>If sound does not play</summary>
           <p>Open this folder with a local web server, then press Play. A <code>file://</code> page cannot load the scripts or the audio. From the project folder:</p>
