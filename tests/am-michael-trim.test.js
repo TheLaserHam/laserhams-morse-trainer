@@ -27,7 +27,7 @@ function crossings(samples) {
   return found;
 }
 
-test("am_michael E, O, and 6 keep the chosen part, fade it, and add the silence pads", () => {
+test("am_michael E and 6 keep the chosen part, fade it, and add the silence pads", () => {
   const source = tone(0.8);
   const lead = roundHalfEven((AM_MICHAEL_TRIM_LEAD_MS * SAMPLE_RATE) / 1000);
   const tail = roundHalfEven((AM_MICHAEL_TRIM_TAIL_MS * SAMPLE_RATE) / 1000);
@@ -49,15 +49,7 @@ test("am_michael E, O, and 6 keep the chosen part, fade it, and add the silence 
     for (let i = fade; i < source.length - start; i += 1) assert.equal(cut[lead + i], source[start + i]);
   }
 
-  const until = AM_MICHAEL_TRIMS.O;
-  const requested = roundHalfEven((until.endMs * SAMPLE_RATE) / 1000);
-  let end = Math.min(source.length - 1, requested);
-  while (end > 1 && !(source[end - 1] <= 0 && source[end] > 0)) end -= 1;
-  const cut = amMichaelPostTrim("O", source, SAMPLE_RATE);
-  const fade = roundHalfEven((until.fadeOutMs * SAMPLE_RATE) / 1000);
-  assert.equal(cut.length, lead + end + tail);
-  for (let i = 0; i < end - fade; i += 1) assert.equal(cut[lead + i], source[i]);
-  assert.ok(Math.abs(cut[lead + end - 1]) < Math.abs(source[end - 1]));
+  assert.equal(amMichaelPostTrim("O", source, SAMPLE_RATE), source);
   assert.equal(amMichaelPostTrim("H", source, SAMPLE_RATE), source);
   assert.equal(amMichaelPostTrim("I", source, SAMPLE_RATE), source);
   assert.equal(amMichaelPostTrim("A", source, SAMPLE_RATE), source);
