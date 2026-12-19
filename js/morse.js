@@ -264,6 +264,7 @@ export function spokenName(character) {
  * am_michael says "are" as unstressed ɑɹ, with a dark start. "ar" is the stressed ˈɑɹ.
  * am_michael says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose, the same input as af_heart's A.
  * am_michael's H is [aitch](/ˈeɪʧ/), I is [eye](/ˈaɪ/), and O is [oh](/oʊ/). E and 6 use "letter E" and "number six", then a cut.
+ * am_michael's @ is [at](/ˈæt/), [sign](/saɪn/), the Candidate 4 reading George chose.
  * af_heart says "kay" as kˈA, with a burst George heard as "tay". [kay](/keɪ/) is keɪ with no stress mark.
  * af_heart says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose.
  * af_heart says "aitch" with an extra syllable. "aitch, okay" is the reading George chose, then trimmed.
@@ -280,6 +281,7 @@ export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
     O: "[oh](/oʊ/)",
     R: "ar",
     6: "number six",
+    "@": "[at](/ˈæt/), [sign](/saɪn/)",
   }),
   af_heart: Object.freeze({
     A: "[ay](/ˈeɪ/)",

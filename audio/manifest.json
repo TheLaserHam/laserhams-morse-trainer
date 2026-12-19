@@ -79,6 +79,7 @@
       "package": "espeak-ng 1.51+dfsg-12build1",
       "repo": "https://github.com/espeak-ng/espeak-ng",
       "nativeSampleRate": 22050,
+      "spokenOverrides": {},
       "characters": [
         {
           "character": "A",
@@ -480,6 +481,13 @@
       "package": "kokoro 0.9.4",
       "repo": "hexgrad/Kokoro-82M",
       "nativeSampleRate": 24000,
+      "spokenOverrides": {
+        "6": "6.",
+        "9": "9.",
+        "A": "[ay](/ˈeɪ/)",
+        "H": "aitch, okay",
+        "K": "[kay](/keɪ/)"
+      },
       "characters": [
         {
           "character": "A",
@@ -881,6 +889,16 @@
       "package": "kokoro 0.9.4",
       "repo": "hexgrad/Kokoro-82M",
       "nativeSampleRate": 24000,
+      "spokenOverrides": {
+        "6": "number six",
+        "@": "[at](/ˈæt/), [sign](/saɪn/)",
+        "A": "[ay](/ˈeɪ/)",
+        "E": "letter E",
+        "H": "[aitch](/ˈeɪʧ/)",
+        "I": "[eye](/ˈaɪ/)",
+        "O": "[oh](/oʊ/)",
+        "R": "ar"
+      },
       "characters": [
         {
           "character": "A",

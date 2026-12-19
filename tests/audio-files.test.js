@@ -294,6 +294,17 @@ test("am_michael A is the approved stressed eɪ pronunciation, and am_michael R 
   );
 });
 
+test("am_michael @ is the approved Candidate 4 recording", () => {
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/at.wav"),
+    "75e993ec0d0bcd6a483627be55fd0dbcb5f9fe47fc5d6eaee11b29547723e60a",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/characters/at.wav"),
+    "94c605db76268c797742293065ea47b9322609ab108c52a942afdc73f4ae9e20",
+  );
+});
+
 test("am_michael R is the approved stressed pronunciation, and the other R recordings stay", () => {
   assert.equal(
     sha256("audio/voices/am-michael/speech/R.wav"),

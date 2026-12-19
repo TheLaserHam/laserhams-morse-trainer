@@ -35,6 +35,7 @@ import {
   espeakSpokenText,
   kokoroSpokenText,
   spokenName,
+  KOKORO_SPOKEN_OVERRIDES,
 } from "../js/morse.js";
 import {
   LOUDNESS_PEAK_LIMIT,
@@ -444,6 +445,7 @@ function writeManifest(existing, extras = {}) {
         repo: previous.repo ?? (kokoroMeta && voice.engine === "Kokoro-82M" ? kokoroMeta.repo : "https://github.com/espeak-ng/espeak-ng"),
         nativeSampleRate:
           previous.nativeSampleRate ?? (voice.engine === "eSpeak NG" ? SAMPLE_RATE : kokoroMeta?.sampleRate ?? 24000),
+        spokenOverrides: KOKORO_SPOKEN_OVERRIDES[voice.engineVoice] ?? {},
         characters: characterRecords(voice),
         sequences: sequenceFiles(voice),
       };
