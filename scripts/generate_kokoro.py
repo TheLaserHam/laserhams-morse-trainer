@@ -60,9 +60,11 @@ def main() -> None:
     if isinstance(payload, dict) and "names" in payload:
         names = payload["names"]
         overrides = payload.get("overrides", {})
+        stems = payload.get("stems", {})
     else:
         names = payload
         overrides = {}
+        stems = {}
     voices = ("af_heart", "am_michael")
     sample_rate = 24000
     speed = 1.0
@@ -83,7 +85,8 @@ def main() -> None:
                 chunks.append(np.asarray(audio, dtype=np.float32).reshape(-1))
             if not chunks:
                 raise SystemExit(f"Kokoro produced no audio for {voice} {character}")
-            write_wav(out / voice / f"{character}.wav", np.concatenate(chunks), sample_rate)
+            stem = stems.get(character, character)
+            write_wav(out / voice / f"{stem}.wav", np.concatenate(chunks), sample_rate)
         print(f"kokoro {voice} {len(names)} files", flush=True)
 
     Path(args.meta).write_text(

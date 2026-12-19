@@ -22,6 +22,7 @@ import {
   SAMPLE_RATE,
   SEQUENCE_END_SECONDS,
   SEQUENCE_TAIL_SECONDS,
+  characterFileStem,
   generateSequence,
 } from "../js/morse.js";
 import { VOICES } from "../js/voices.js";
@@ -33,7 +34,7 @@ function loadSpeech(voice) {
   const speech = new Map();
   for (const character of CHARACTERS) {
     const decoded = decodePcm16Wav(
-      readFileSync(path.join(root, voice.directory, "speech", `${character}.wav`)),
+      readFileSync(path.join(root, voice.directory, "speech", `${characterFileStem(character)}.wav`)),
     );
     speech.set(character, decoded.samples);
   }
@@ -71,7 +72,7 @@ for (const voice of VOICES) {
     const leveled = applyGain(before.get(character), match.gain);
     speech.set(character, leveled);
     writeFileSync(
-      path.join(root, voice.directory, "speech", `${character}.wav`),
+      path.join(root, voice.directory, "speech", `${characterFileStem(character)}.wav`),
       encodePcm16Wav(leveled, SAMPLE_RATE),
     );
   }
@@ -90,7 +91,7 @@ for (const voice of VOICES) {
       sampleRate: SAMPLE_RATE,
     });
     writeFileSync(
-      path.join(root, voice.directory, "characters", `${character}.wav`),
+      path.join(root, voice.directory, "characters", `${characterFileStem(character)}.wav`),
       encodePcm16Wav(mixed, SAMPLE_RATE),
     );
   }

@@ -10,8 +10,8 @@ export function emptyTest() {
 
 /**
  * Compare one typed character with the Morse prompt.
- * Letters match in either case. Returns null when the key is not a letter or digit,
- * so a stray key does not use up an attempt.
+ * Letters match in either case. Punctuation must match exactly.
+ * Returns null when the key is not a lesson character, so a stray key does not use up an attempt.
  */
 export function answersMatch(expected, typed) {
   if (typeof typed !== "string") return null;

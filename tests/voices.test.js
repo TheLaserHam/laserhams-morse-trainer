@@ -50,6 +50,9 @@ test("each voice has its own speech and character files", () => {
   assert.equal(speechFile("espeak-ng", "K"), "audio/voices/espeak-ng/speech/K.wav");
   assert.equal(speechFile("af-heart", "Z"), "audio/voices/af-heart/speech/Z.wav");
   assert.equal(characterFile("am-michael", "0"), "audio/voices/am-michael/characters/0.wav");
+  assert.equal(speechFile("espeak-ng", "."), "audio/voices/espeak-ng/speech/period.wav");
+  assert.equal(characterFile("af-heart", "?"), "audio/voices/af-heart/characters/question.wav");
+  assert.equal(speechFile("am-michael", '"'), "audio/voices/am-michael/speech/quote.wav");
   assert.equal(speechFile("af-bella", "A"), "audio/voices/espeak-ng/speech/A.wav");
 });
 

@@ -303,6 +303,10 @@ select {
   border-color: transparent;
 }
 
+.test-keys {
+  margin-top: 0.35rem;
+}
+
 .card {
   margin-top: 1rem;
   background: var(--card);

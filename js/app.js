@@ -6,6 +6,9 @@ import {
   KOCH_ORDER,
   LETTERS,
   PRACTICE_SEQUENCES,
+  PUNCTUATION,
+  characterFileStem,
+  characterKindLabel,
   generateSequence,
   kochAlphabet,
   normalizeCharacter,
@@ -39,6 +42,7 @@ const els = Object.fromEntries(
     "letter-panel",
     "letter-grid",
     "digit-grid",
+    "punctuation-grid",
     "lesson",
     "continuous-panel",
     "continuous-limit",
@@ -63,6 +67,7 @@ const els = Object.fromEntries(
     "test-score",
     "test-count",
     "test-answer",
+    "test-keys",
     "wpm",
     "wpm-value",
     "frequency",
@@ -198,7 +203,7 @@ function onKeydown(event) {
   if (state.settings.mode === "test") {
     if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
     if (event.target === els["test-answer"]) return;
-    if (testPhase === "question" && event.key.length === 1) {
+    if (testPhase === "question" && event.key.length === 1 && event.key !== " ") {
       event.preventDefault();
       submitTestAnswer(event.key);
     }
@@ -259,7 +264,7 @@ function render() {
   els["koch-inc"].disabled = count >= KOCH_ORDER.length;
   els["koch-next"].textContent =
     count >= KOCH_ORDER.length
-      ? "This lesson includes every letter and digit."
+      ? "This lesson includes every letter, digit, and punctuation mark."
       : `Next new character: ${KOCH_ORDER[count]}.`;
 
   els["koch-set"].replaceChildren(
@@ -274,7 +279,7 @@ function render() {
   const show = revealed;
   els["character-card"].classList.toggle("is-playing", playing);
   els["character-card"].dataset.revealed = show ? "true" : "false";
-  els["character-kind"].textContent = show ? (DIGITS.includes(current) ? "Digit" : "Letter") : "";
+  els["character-kind"].textContent = show ? characterKindLabel(current) : "";
   els["character-glyph"].textContent = show ? current : "Listen";
   els["character-glyph"].classList.toggle("is-placeholder", !show);
   els["character-pattern"].textContent = show ? patternMarks(current) : "";
@@ -343,17 +348,24 @@ function render() {
     : `Score ${state.test.score}`;
   els["test-count"].textContent = testCountLabel();
   els["test-answer"].disabled = !testing || !state.test.active || state.test.finished;
+  const lessonPunctuation = alphabet.filter((character) => PUNCTUATION.includes(character));
+  els["test-keys"].hidden = !testing || testPhase !== "question" || lessonPunctuation.length === 0;
+  for (const button of els["test-keys"].querySelectorAll("button")) {
+    const inLesson = alphabet.includes(button.dataset.character);
+    button.hidden = !inLesson;
+    button.disabled = testPhase !== "question" || !inLesson;
+  }
   els["test-answer"].placeholder = testPhase === "question" ? "Type what you heard" : "Press Start test";
   els["mode-help"].textContent = modeHelp(mode);
   els["keyboard-help"].textContent = testing
-    ? "Type a letter or digit. Replay hears the Morse again without showing the answer."
+    ? "Type a letter, digit, or punctuation mark. Replay hears the Morse again without showing the answer."
     : mode === "letters"
-      ? "Choose a letter or digit, or type it. Space plays or stops the selected character."
+      ? "Choose a letter, digit, or punctuation mark, or type it. Space plays or stops the selected character."
       : continuous
         ? "Keyboard: Space starts or stops Continuous Play. N plays the next character."
         : "Keyboard: Space plays or stops. N plays the next character.";
   markPicker(mode);
-  const kind = DIGITS.includes(current) ? "Digit" : "Letter";
+  const kind = characterKindLabel(current);
   const cardLabel = showFinal
     ? `Final score ${state.test.score} out of ${TEST_LENGTH}`
     : show
@@ -418,7 +430,7 @@ function setMode(mode) {
     practice: "Practice mode. The character stays hidden until its name.",
     test: "Test mode. Type the character. The name is spoken after you answer.",
     continuous: "Continuous Play. Press Play. It plays the next character until the time limit.",
-    letters: "Letters. Choose a letter or digit to hear its Morse sound and spoken name.",
+    letters: "Letters. Choose a letter, digit, or punctuation mark to hear its Morse sound and spoken name.",
   };
   setStatus(messages[mode]);
 }
@@ -744,7 +756,7 @@ async function downloadCurrent() {
       sampleRate: SAMPLE_RATE,
     });
     const visible = showsCharacter(state.settings.mode) || (revealed && state.settings.mode !== "test");
-    const name = visible ? current : "practice";
+    const name = visible ? characterFileStem(current) : "practice";
     downloadBlob(`${downloadStem(name, settings)}.wav`, new Blob([encodePcm16Wav(audio)], { type: "audio/wav" }));
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Could not build the audio file.");
@@ -812,9 +824,11 @@ function populateDownloads() {
     for (const character of CHARACTERS) {
       const item = document.createElement("li");
       const link = document.createElement("a");
-      link.href = `${voice.directory}/characters/${character}.wav`;
-      link.download = `laserham-${voice.id}-${character}.wav`;
+      const stem = characterFileStem(character);
+      link.href = `${voice.directory}/characters/${stem}.wav`;
+      link.download = `laserham-${voice.id}-${stem}.wav`;
       link.textContent = character;
+      link.setAttribute("aria-label", `${characterKindLabel(character)} ${character}`);
       item.append(link);
       files.append(item);
     }
@@ -864,6 +878,8 @@ function showsCharacter(mode) {
 function buildPicker() {
   fillPicker(els["letter-grid"], LETTERS, "Letter");
   fillPicker(els["digit-grid"], DIGITS, "Digit");
+  fillPicker(els["punctuation-grid"], PUNCTUATION, "Punctuation");
+  fillPicker(els["test-keys"], PUNCTUATION, "Punctuation");
 }
 
 function fillPicker(root, characters, kind) {
@@ -876,7 +892,10 @@ function fillPicker(root, characters, kind) {
       button.textContent = character;
       button.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-label", `${kind} ${character}`);
-      button.addEventListener("click", () => playChosen(character));
+      button.addEventListener("click", () => {
+        if (root === els["test-keys"]) submitTestAnswer(character);
+        else playChosen(character);
+      });
       return button;
     }),
   );
@@ -910,8 +929,12 @@ function onLettersKey(event) {
     return;
   }
   if (event.key.length !== 1) return;
-  const character = event.key.toUpperCase();
-  if (!LETTERS.includes(character) && !DIGITS.includes(character)) return;
+  let character;
+  try {
+    character = normalizeCharacter(event.key);
+  } catch {
+    return;
+  }
   event.preventDefault();
   playChosen(character);
 }
@@ -934,7 +957,7 @@ function modeHelp(mode) {
     return "Continuous Play keeps the character on screen. After each spoken name, a pause longer than the gap comes before the next Morse sound, so the name stays with the Morse you just heard. It plays until the time limit. A character already playing finishes when time is up. Press Stop to end sooner.";
   }
   if (mode === "letters") {
-    return "Letters shows every letter and digit. Choose one to hear its Morse sound, the gap, then its spoken name.";
+    return "Letters shows every letter, digit, and punctuation mark. Choose one to hear its Morse sound, the gap, then its spoken name.";
   }
   return "Listen keeps the character on screen. The spoken name follows the Morse.";
 }
@@ -971,7 +994,14 @@ function onTestInput() {
   const value = els["test-answer"].value;
   els["test-answer"].value = "";
   if (testPhase !== "question") return;
-  const typed = [...value].find((character) => answersMatch("A", character) !== null);
+  const typed = [...value].find((character) => {
+    try {
+      normalizeCharacter(character);
+      return true;
+    } catch {
+      return false;
+    }
+  });
   if (typed) submitTestAnswer(typed);
 }
 

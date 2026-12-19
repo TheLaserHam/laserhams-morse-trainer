@@ -6,6 +6,7 @@ import {
   KOCH_ORDER,
   LETTERS,
   PRACTICE_SEQUENCES,
+  PUNCTUATION,
   generateSequence,
   groupCharacters,
   hashSeed,
@@ -16,15 +17,17 @@ import {
 test("Koch lessons grow in the traditional order and start with K and M", () => {
   assert.equal(
     KOCH_ORDER.join(" "),
-    "K M R S U A P T L O W I N J E F 0 Y V G 5 Q 9 Z H 3 8 B 4 2 7 C 1 D 6 X",
+    "K M R S U A P T L O W I . N J E F 0 Y , V G 5 / Q 9 Z H 3 8 B ? 4 2 7 C 1 D 6 X = + - ( ) : ; ' \" @ !",
   );
   assert.deepEqual(kochAlphabet(1), ["K"]);
   assert.deepEqual(kochAlphabet(2), ["K", "M"]);
   assert.deepEqual(kochAlphabet(3), ["K", "M", "R"]);
-  assert.equal(kochAlphabet(36).length, 36);
-  assert.deepEqual(kochAlphabet(36), [...KOCH_ORDER]);
-  assert.throws(() => kochAlphabet(0), /1 to 36/);
-  assert.throws(() => kochAlphabet(37), /1 to 36/);
+  assert.deepEqual(kochAlphabet(13), ["K", "M", "R", "S", "U", "A", "P", "T", "L", "O", "W", "I", "."]);
+  assert.equal(kochAlphabet(41).at(-1), "=");
+  assert.equal(kochAlphabet(51).length, 51);
+  assert.deepEqual(kochAlphabet(51), [...KOCH_ORDER]);
+  assert.throws(() => kochAlphabet(0), /1 to 51/);
+  assert.throws(() => kochAlphabet(52), /1 to 51/);
   assert.throws(() => kochAlphabet(2.5), /integer/);
 });
 
@@ -50,10 +53,11 @@ test("shipped practice sequences match the generator", () => {
     "koch-six": "USMAM RUAUS MSRRK ASURM KSUUM UKUMS",
     letters: "VJDOA HKRTW KZGQP KNEUZ MOODH WEKJD",
     digits: "98703 21310 20528 52919",
+    punctuation: ';";:" ),:@= -.=(+ +(;-;',
   };
   assert.deepEqual(
     PRACTICE_SEQUENCES.map((sequence) => sequence.id),
-    ["koch-start", "koch-six", "letters", "digits"],
+    ["koch-start", "koch-six", "letters", "digits", "punctuation"],
   );
   for (const sequence of PRACTICE_SEQUENCES) {
     const generated = generateSequence(sequence);
@@ -64,7 +68,11 @@ test("shipped practice sequences match the generator", () => {
   }
   assert.deepEqual(PRACTICE_SEQUENCES[2].alphabet, [...LETTERS]);
   assert.deepEqual(PRACTICE_SEQUENCES[3].alphabet, [...DIGITS]);
-  assert.equal(new Set(CHARACTERS).size, 36);
+  assert.deepEqual(PRACTICE_SEQUENCES[4].alphabet, [...PUNCTUATION]);
+  const punctuation = generateSequence(PRACTICE_SEQUENCES[4]);
+  assert.equal(punctuation.characters.length, 20);
+  assert.ok(punctuation.characters.every((character) => PUNCTUATION.includes(character)));
+  assert.equal(new Set(CHARACTERS).size, 51);
 });
 
 test("sequence generation rejects bad requests", () => {
@@ -73,7 +81,8 @@ test("sequence generation rejects bad requests", () => {
   assert.throws(() => generateSequence({ alphabet: ["A"], length: 501, seed: "x" }), /length/);
   assert.throws(() => generateSequence({ alphabet: ["A"], length: 1.2, seed: "x" }), /length/);
   assert.throws(() => generateSequence({ alphabet: ["A", "A"], length: 2, seed: "x" }), /Duplicate/);
-  assert.throws(() => generateSequence({ alphabet: ["?"], length: 2, seed: "x" }), /Unsupported/);
+  assert.deepEqual(generateSequence({ alphabet: ["?"], length: 3, seed: "only-question" }).characters, ["?", "?", "?"]);
+  assert.throws(() => generateSequence({ alphabet: ["#"], length: 2, seed: "x" }), /Unsupported/);
   assert.throws(() => generateSequence({ alphabet: ["A"], length: 2 }), /Seed/);
   assert.throws(() => groupCharacters(["A", "B"], 0), /Group size/);
 });

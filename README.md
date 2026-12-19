@@ -18,21 +18,21 @@ The code is [MIT](LICENSE). The audio is [Creative Commons Attribution 4.0](LICE
 
 That last step is Koch’s approach: every new character is practiced at full speed, mixed in with the characters you already know, instead of starting from a slow alphabet and speeding up later.
 
-The lesson order is the traditional Koch order with punctuation left out, because this version teaches A–Z and 0–9 only:
+The lesson order is the traditional Koch order, including the five classic Koch punctuation marks, then the remaining ten ITU-R M.1677 punctuation characters:
 
 ```
-K M R S U A P T L O W I N J E F 0 Y V G 5 Q 9 Z H 3 8 B 4 2 7 C 1 D 6 X
+K M R S U A P T L O W I . N J E F 0 Y , V G 5 / Q 9 Z H 3 8 B ? 4 2 7 C 1 D 6 X = + - ( ) : ; ' " @ !
 ```
 
-The app starts on K and M. The “+” button adds the next character in that list.
+The app starts on K and M. The “+” button adds the next character in that list. The lesson can grow from 1 to 51 characters.
 
 There are five modes:
 
-- **Listen** leaves the letter or digit on screen while you hear it.
+- **Listen** leaves the letter, digit, or punctuation mark on screen while you hear it.
 - **Practice** hides it until the spoken name starts. You can then mark “I knew it” or “Not yet.”
-- **Test** hides it until you type a character. The spoken name plays only after you answer, so it does not give the answer away. A test is 50 characters from the current lesson. The score starts at zero, and a correct answer adds one. A wrong answer leaves the score unchanged. At the end you see the score out of 50. Uppercase and lowercase letters count as the same answer.
+- **Test** hides it until you type a character. The spoken name plays only after you answer, so it does not give the answer away. A test is 50 characters from the current lesson. The score starts at zero, and a correct answer adds one. A wrong answer leaves the score unchanged. At the end you see the score out of 50. Uppercase and lowercase letters count as the same answer. Punctuation must match exactly. Space does not submit an answer. On a phone, the text field and the punctuation keys both accept an answer.
 - **Continuous Play** keeps the character on screen, like Listen. Press Play to start. After each character — the Morse sound, the gap, then the spoken name — it waits, then plays another character from the lesson. That wait is the gap plus 0.75 seconds, so it stays longer than the gap before the name no matter where you set the gap. The name stays grouped with the Morse that came before it. It continues until the time limit you choose: 1, 2, 5, or 10 minutes. The choice starts at 2 minutes and is saved with the other settings. When the limit is reached, the character already playing is allowed to finish, including its spoken name, and then playback stops. Press Stop to end sooner, including during the pause. Switching modes or leaving the page stops it as well.
-- **Letters** shows A–Z and, separately, 0–9. Choose one. You hear its Morse sound, the gap, then its spoken name, using the voice, speed, and tone you have set. The letter and its pattern stay on screen. Choosing another character stops the one that is playing. Stop, or leaving Letters, stops the sound.
+- **Letters** shows A–Z, separately 0–9, and separately the 15 punctuation marks. Choose one. You hear its Morse sound, the gap, then its spoken name, using the voice, speed, and tone you have set. The character and its pattern stay on screen. Choosing another character stops the one that is playing. Stop, or leaving Letters, stops the sound.
 
 ## Run the app locally
 
@@ -57,10 +57,10 @@ There is no build step and no package install. The app does not phone home.
 | Gap before the name | 0–5 seconds | 0.3 seconds |
 | Voice | eSpeak NG, af_heart, or am_michael | eSpeak NG |
 | Text size | 87.5%–200% | 100% |
-| Lesson size | 1–36 characters | 2 (K and M) |
+| Lesson size | 1–51 characters | 2 (K and M) |
 | Continuous Play | 1, 2, 5, or 10 minutes | 2 minutes |
 
-Keyboard: Space plays or stops. In Continuous Play, Space starts the timed run or stops it early. N plays another character from the lesson.
+Keyboard: Space plays or stops. In Continuous Play, Space starts the timed run or stops it early. N plays another character from the lesson. In Test, type the character, including punctuation. Space does not count as an answer. In Letters, type a letter, digit, or punctuation mark to choose it.
 
 You can also download the character you just heard, or a practice sequence, at the speed, tone, and gap you have set. The browser builds that file on your machine.
 
@@ -69,7 +69,7 @@ You can also download the character you just heard, or a practice sequence, at t
 The files under `audio/voices/` were made at **20 WPM**, **600 Hz**, and a **0.3 second** gap. Each voice has the same set:
 
 - `speech/` — the spoken name only, one file per character. The app plays these after the Morse sound.
-- `characters/` — Morse, the 0.3 second gap, then the name. One file each for A–Z and 0–9.
+- `characters/` — Morse, the 0.3 second gap, then the name. One file each for A–Z, 0–9, and the 15 punctuation marks. Letter and digit files keep the names `A.wav`–`Z.wav` and `0.wav`–`9.wav`. Punctuation files use lowercase slugs such as `period.wav`, `question.wav`, and `open-paren.wav`.
 - `sequences/` — practice sequences in the same shape, plus a text transcript of each one.
 
 `audio/manifest.json` lists the voices, the settings, and the exact characters in each sequence.
@@ -86,6 +86,7 @@ The files under `audio/voices/` were made at **20 WPM**, **600 Hz**, and a **0.3
 | `koch-six` | 30 characters from K, M, R, S, U, and A |
 | `letters` | 30 characters from A–Z |
 | `digits` | 20 characters from 0–9 |
+| `punctuation` | 20 characters from the 15 ITU punctuation marks |
 
 Groups in the transcripts are for reading. The audio uses the same pause after every name.
 
@@ -107,7 +108,7 @@ The gap before the spoken name is a separate control, in seconds. It is the time
 
 Every spoken name was synthesized once and saved. Playback does not use the browser’s speech synthesizer, because that voice changes from phone to phone. The voice menu chooses which saved recording to play. eSpeak NG is the default.
 
-The names are General American letter and digit names, written out so a synthesizer cannot misread a single letter. Z is “zee”. Zero is “zero”, not “oh”. All three voices say that same list. It is `SPOKEN_NAMES` in `js/morse.js` and `audio/manifest.json`.
+The names are General American letter, digit, and punctuation names, written out so a synthesizer cannot misread a single letter. Z is “zee”. Zero is “zero”, not “oh”. Period is “period”. Question mark is “question mark”. All three voices say that same list. It is `SPOKEN_NAMES` in `js/morse.js` and `audio/manifest.json`.
 
 ### eSpeak NG
 
@@ -146,6 +147,14 @@ node scripts/generate-audio.mjs --espeak
 
 Without `--espeak`, the command keeps the eSpeak files already in the tree and rebuilds the two Kokoro voices. A different build of either synthesizer can change the recordings. The files in this repository are the ones to ship.
 
+To add or rebuild only the punctuation recordings, without rewriting the approved A–Z and 0–9 files:
+
+```bash
+node scripts/generate-audio.mjs --punctuation
+```
+
+That command matches each new punctuation set to the median K-weighted loudness of that voice’s existing letter and digit recordings.
+
 ## Privacy
 
 The app makes no network requests except loading its own files from the same origin. There is no analytics, no telemetry, and no third-party script, font, or image. A Content-Security-Policy on the page blocks anything else.
@@ -160,14 +169,15 @@ node --test
 
 Node.js 20 or newer. No packages are installed. The tests check:
 
-- dit, dah, and intra-character timing for every letter and digit
+- dit, dah, and intra-character timing for every letter, digit, and ITU punctuation mark
 - character gaps of 3 units and word gaps of 7, including the 50-unit PARIS word
 - words-per-minute math, including a 3.000 second PARIS at 20 WPM and 22050 Hz
-- Koch lesson order and seeded practice sequences
+- Koch lesson order, including punctuation, and seeded practice sequences
 - voice choice: eSpeak NG is the default, af_heart and am_michael are offered, and af_bella is not
 - Continuous Play time limits of 1, 2, 5, and 10 minutes, automatic advance after each character, a pause after each spoken name that stays longer than the gap, stopping at the limit, and stopping early
-- Letters mode: A–Z and 0–9 are offered separately, and the choice is stored
-- that each shipped voice has speech, character mixes, and sequences, with a silent gap
+- Letters mode: A–Z, 0–9, and punctuation are offered separately, and the choice is stored
+- Test mode accepts punctuation, and a stored lesson can grow to 51 characters
+- that each shipped voice has speech, character mixes, and sequences, with a silent gap, including slug-named punctuation files
 - K-weighted loudness: the Morse tone and the median of each voice match, within 1 LU
 
 GitHub Actions runs the same command on push and on pull requests. It does not deploy anything.
@@ -186,7 +196,7 @@ MIT does not apply to the audio. CC BY 4.0 does not replace the MIT license on t
 ```
 index.html              the trainer
 css/styles.css          layout, including text size and dark mode
-js/morse.js             Morse timing, Koch order, sequence generator
+js/morse.js             Morse timing, Koch order, punctuation, sequence generator
 js/voices.js            eSpeak NG, af_heart, and am_michael
 js/wav.js               tones and WAV encoding
 js/loudness.js          K-weighted loudness of the tone and the voices
