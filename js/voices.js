@@ -1,5 +1,7 @@
 // LaserHam’s Morse Trainer — spoken-name voices. MIT License, see LICENSE.
 
+import { characterFileStem } from "./morse.js";
+
 /** Pre-generated voices. eSpeak NG stays the default. Kokoro af_bella is not offered. */
 export const VOICES = Object.freeze([
   Object.freeze({
@@ -45,11 +47,11 @@ export function isKnownVoice(id) {
 }
 
 export function speechFile(voiceId, character) {
-  return `${voiceById(voiceId).directory}/speech/${character}.wav`;
+  return `${voiceById(voiceId).directory}/speech/${characterFileStem(character)}.wav`;
 }
 
 export function characterFile(voiceId, character) {
-  return `${voiceById(voiceId).directory}/characters/${character}.wav`;
+  return `${voiceById(voiceId).directory}/characters/${characterFileStem(character)}.wav`;
 }
 
 export function sequenceAudioFile(voiceId, sequenceId) {

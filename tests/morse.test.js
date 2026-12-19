@@ -3,10 +3,13 @@ import test from "node:test";
 import {
   CHARACTERS,
   DIGITS,
+  FILE_STEMS,
   KOCH_ORDER,
   LETTERS,
   MORSE,
+  PUNCTUATION,
   SPOKEN_NAMES,
+  characterFileStem,
   espeakSpokenText,
   kokoroSpokenText,
   eventSamples,
@@ -57,6 +60,21 @@ const PATTERNS = {
   7: ["--...", 13],
   8: ["---..", 15],
   9: ["----.", 17],
+  ".": [".-.-.-", 17],
+  ",": ["--..--", 19],
+  "?": ["..--..", 15],
+  "/": ["-..-.", 13],
+  "=": ["-...-", 13],
+  "+": [".-.-.", 13],
+  "-": ["-....-", 15],
+  "(": ["-.--.", 15],
+  ")": ["-.--.-", 19],
+  ":": ["---...", 17],
+  ";": ["-.-.-.", 17],
+  "'": [".----.", 19],
+  '"': [".-..-.", 15],
+  "@": [".--.-.", 17],
+  "!": ["-.-.--", 19],
 };
 
 function unitsFromPattern(pattern) {
@@ -68,13 +86,13 @@ function unitsFromPattern(pattern) {
   return units;
 }
 
-test("every letter and digit has the International Morse pattern and unit length", () => {
+test("every letter, digit, and punctuation mark has the International Morse pattern and unit length", () => {
   assert.deepEqual(Object.keys(PATTERNS).sort(), [...CHARACTERS].sort());
   for (const [character, [pattern, units]] of Object.entries(PATTERNS)) {
     assert.equal(MORSE[character], pattern);
     assert.equal(unitsFromPattern(pattern), units);
     assert.equal(patternUnits(character), units);
-    assert.equal(patternUnits(character.toLowerCase()), units);
+    if (/[A-Z]/.test(character)) assert.equal(patternUnits(character.toLowerCase()), units);
   }
 });
 
@@ -129,7 +147,8 @@ test("words per minute use the PARIS standard of 50 units", () => {
 });
 
 test("timing rejects bad input", () => {
-  assert.throws(() => morseEvents("A?"), /Unsupported character/);
+  assert.equal(totalUnits("A?"), 5 + 3 + 15);
+  assert.throws(() => morseEvents("A#"), /Unsupported character/);
   assert.throws(() => morseEvents(null), /string/);
   assert.throws(() => unitSeconds(0), /positive/);
   assert.throws(() => unitSeconds(-5), /positive/);
@@ -147,7 +166,7 @@ test("pattern text uses dit and dah names", () => {
 test("spoken names cover every character once", () => {
   assert.deepEqual(Object.keys(SPOKEN_NAMES).sort(), [...CHARACTERS].sort());
   for (const name of Object.values(SPOKEN_NAMES)) {
-    assert.match(name, /^[a-z]+(?:-[a-z]+)?$/);
+    assert.match(name, /^[a-z]+(?:[ -][a-z]+)*$/);
   }
   assert.equal(SPOKEN_NAMES.Z, "zee");
   assert.equal(SPOKEN_NAMES[0], "zero");
@@ -175,6 +194,9 @@ test("spoken names cover every character once", () => {
   assert.equal(kokoroSpokenText("af_heart", "9"), "9.");
   assert.equal(kokoroSpokenText("am_michael", "6"), "number six");
   assert.equal(kokoroSpokenText("am_michael", "9"), "nine");
+  assert.equal(kokoroSpokenText("am_michael", "@"), "[at](/ˈæt/), [sign](/saɪn/)");
+  assert.equal(kokoroSpokenText("af_heart", "@"), "at sign");
+  assert.equal(SPOKEN_NAMES["@"], "at sign");
   assert.equal(kokoroSpokenText("af_heart", "E"), "ee");
   assert.equal(kokoroSpokenText("af_heart", "O"), "oh");
   assert.equal(espeakSpokenText("H"), "aitch");
@@ -191,9 +213,31 @@ test("spoken names cover every character once", () => {
   assert.equal(espeakSpokenText("K"), "kay");
 });
 
-test("the character set is A to Z and 0 to 9", () => {
+test("the character set is A to Z, 0 to 9, and 15 ITU punctuation marks", () => {
   assert.equal(LETTERS.length, 26);
   assert.equal(DIGITS.length, 10);
-  assert.equal(CHARACTERS.length, 36);
+  assert.equal(PUNCTUATION.length, 15);
+  assert.equal(CHARACTERS.length, 51);
   assert.deepEqual([...KOCH_ORDER].sort(), [...CHARACTERS].sort());
+  assert.deepEqual([...PUNCTUATION], [".", ",", "?", "/", "=", "+", "-", "(", ")", ":", ";", "'", '"', "@", "!"]);
+});
+
+test("punctuation uses URL-safe file stems and keeps letter and digit filenames", () => {
+  assert.equal(characterFileStem("A"), "A");
+  assert.equal(characterFileStem("0"), "0");
+  assert.equal(characterFileStem("."), "period");
+  assert.equal(characterFileStem("?"), "question");
+  assert.equal(characterFileStem('"'), "quote");
+  assert.equal(characterFileStem("("), "open-paren");
+  for (const character of PUNCTUATION) {
+    const stem = characterFileStem(character);
+    assert.equal(stem, FILE_STEMS[character]);
+    assert.match(stem, /^[a-z]+(?:-[a-z]+)?$/);
+    assert.equal(stem.includes("."), false);
+  }
+  assert.equal(SPOKEN_NAMES["."], "period");
+  assert.equal(SPOKEN_NAMES["?"], "question mark");
+  assert.equal(SPOKEN_NAMES['"'], "quotation mark");
+  assert.equal(SPOKEN_NAMES["@"], "at sign");
+  assert.equal(SPOKEN_NAMES["!"], "exclamation mark");
 });

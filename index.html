@@ -33,7 +33,7 @@
           <li>Begin with K and M. Add the next character when you know the ones already in the lesson.</li>
           <li>In Test, type the character before its name is spoken. A test is 50 attempts. Each correct answer adds one to the score.</li>
           <li>In Continuous Play, press Play. After each spoken name there is a pause longer than the gap, then the next character from this lesson. The name stays with the Morse you just heard. Choose 1, 2, 5, or 10 minutes. When time is up, the character already playing finishes, and then it stops. Press Stop to end sooner.</li>
-          <li>In Letters, choose any letter or digit. You hear its Morse sound, the gap, then its spoken name.</li>
+          <li>In Letters, choose any letter, digit, or punctuation mark. You hear its Morse sound, the gap, then its spoken name.</li>
         </ol>
         <p>Nothing you do here is sent anywhere. Scores and settings stay in this browser.</p>
       </section>
@@ -54,16 +54,18 @@
           <div id="letter-grid" class="picker-grid" role="group" aria-labelledby="letter-heading"></div>
           <h3 id="digit-heading">Digits</h3>
           <div id="digit-grid" class="picker-grid" role="group" aria-labelledby="digit-heading"></div>
+          <h3 id="punctuation-heading">Punctuation</h3>
+          <div id="punctuation-grid" class="picker-grid" role="group" aria-labelledby="punctuation-heading"></div>
         </div>
 
         <div class="lesson" id="lesson">
           <div class="control-label">
             <label for="koch-count">Characters in this lesson</label>
-            <span id="koch-readout">2 of 36</span>
+            <span id="koch-readout">2 of 51</span>
           </div>
           <div class="stepper">
             <button type="button" id="koch-dec" aria-label="Fewer characters">−</button>
-            <input id="koch-count" type="range" min="1" max="36" step="1" value="2">
+            <input id="koch-count" type="range" min="1" max="51" step="1" value="2">
             <button type="button" id="koch-inc" aria-label="Add the next character">+</button>
           </div>
           <ul id="koch-set" class="set" aria-label="Characters in this lesson"></ul>
@@ -96,7 +98,8 @@
           <p id="test-score" class="test-score">Score 0</p>
           <p id="test-count" class="help">50 attempts</p>
           <label for="test-answer">Type the character</label>
-          <input id="test-answer" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Press Start test">
+          <input id="test-answer" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" inputmode="text" placeholder="Press Start test">
+          <div id="test-keys" class="picker-grid test-keys" role="group" aria-label="Punctuation answers" hidden></div>
         </div>
         <div id="score-row" class="actions" hidden>
           <button type="button" class="knew" id="knew-button">I knew it</button>

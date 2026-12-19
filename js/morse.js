@@ -1,7 +1,7 @@
 // LaserHam’s Morse Trainer — timing, Koch order, and practice sequences.
 // MIT License, see LICENSE.
 
-/** International Morse for A–Z and 0–9 (ITU-R M.1677). */
+/** International Morse for A–Z, 0–9, and ITU-R M.1677 punctuation. */
 export const MORSE = Object.freeze({
   A: ".-",
   B: "-...",
@@ -39,9 +39,24 @@ export const MORSE = Object.freeze({
   7: "--...",
   8: "---..",
   9: "----.",
+  ".": ".-.-.-",
+  ",": "--..--",
+  "?": "..--..",
+  "/": "-..-.",
+  "=": "-...-",
+  "+": ".-.-.",
+  "-": "-....-",
+  "(": "-.--.",
+  ")": "-.--.-",
+  ":": "---...",
+  ";": "-.-.-.",
+  "'": ".----.",
+  '"': ".-..-.",
+  "@": ".--.-.",
+  "!": "-.-.--",
 });
 
-/** General American names, written so a speech synthesizer says the letter or digit. */
+/** General American names, written so a speech synthesizer says the character. */
 export const SPOKEN_NAMES = Object.freeze({
   A: "ay",
   B: "bee",
@@ -79,19 +94,108 @@ export const SPOKEN_NAMES = Object.freeze({
   7: "seven",
   8: "eight",
   9: "nine",
+  ".": "period",
+  ",": "comma",
+  "?": "question mark",
+  "/": "slash",
+  "=": "equals",
+  "+": "plus",
+  "-": "hyphen",
+  "(": "open parenthesis",
+  ")": "close parenthesis",
+  ":": "colon",
+  ";": "semicolon",
+  "'": "apostrophe",
+  '"': "quotation mark",
+  "@": "at sign",
+  "!": "exclamation mark",
+});
+
+/**
+ * URL-safe file stems. Letters and digits keep A.wav–Z.wav and 0.wav–9.wav.
+ * Punctuation uses lowercase slugs so names stay free of extra dots.
+ */
+export const FILE_STEMS = Object.freeze({
+  ".": "period",
+  ",": "comma",
+  "?": "question",
+  "/": "slash",
+  "=": "equals",
+  "+": "plus",
+  "-": "hyphen",
+  "(": "open-paren",
+  ")": "close-paren",
+  ":": "colon",
+  ";": "semicolon",
+  "'": "apostrophe",
+  '"': "quote",
+  "@": "at",
+  "!": "exclamation",
 });
 
 export const LETTERS = Object.freeze("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
 export const DIGITS = Object.freeze("0123456789".split(""));
-export const CHARACTERS = Object.freeze([...LETTERS, ...DIGITS]);
+export const PUNCTUATION = Object.freeze([".", ",", "?", "/", "=", "+", "-", "(", ")", ":", ";", "'", '"', "@", "!"]);
+export const CHARACTERS = Object.freeze([...LETTERS, ...DIGITS, ...PUNCTUATION]);
 
 /**
- * Traditional Koch order with punctuation removed.
+ * Traditional Koch order, including the five classic Koch punctuation marks,
+ * then the remaining ten ITU punctuation characters.
  * The lesson starts with the first two characters and grows one character at a time.
  */
-export const KOCH_ORDER = Object.freeze(
-  "K M R S U A P T L O W I N J E F 0 Y V G 5 Q 9 Z H 3 8 B 4 2 7 C 1 D 6 X".split(" "),
-);
+export const KOCH_ORDER = Object.freeze([
+  "K",
+  "M",
+  "R",
+  "S",
+  "U",
+  "A",
+  "P",
+  "T",
+  "L",
+  "O",
+  "W",
+  "I",
+  ".",
+  "N",
+  "J",
+  "E",
+  "F",
+  "0",
+  "Y",
+  ",",
+  "V",
+  "G",
+  "5",
+  "/",
+  "Q",
+  "9",
+  "Z",
+  "H",
+  "3",
+  "8",
+  "B",
+  "?",
+  "4",
+  "2",
+  "7",
+  "C",
+  "1",
+  "D",
+  "6",
+  "X",
+  "=",
+  "+",
+  "-",
+  "(",
+  ")",
+  ":",
+  ";",
+  "'",
+  '"',
+  "@",
+  "!",
+]);
 
 export const DEFAULT_WPM = 20;
 export const DEFAULT_FREQUENCY = 600;
@@ -125,11 +229,29 @@ export function normalizeCharacter(character) {
   if (typeof character !== "string" || character.length !== 1) {
     throw new Error(`Unsupported character: ${JSON.stringify(character)}`);
   }
+  if (Object.prototype.hasOwnProperty.call(MORSE, character)) return character;
   const upper = character.toUpperCase();
-  if (!Object.prototype.hasOwnProperty.call(MORSE, upper)) {
-    throw new Error(`Unsupported character: ${JSON.stringify(character)}`);
-  }
-  return upper;
+  if (upper !== character && Object.prototype.hasOwnProperty.call(MORSE, upper)) return upper;
+  throw new Error(`Unsupported character: ${JSON.stringify(character)}`);
+}
+
+export function characterFileStem(character) {
+  const key = normalizeCharacter(character);
+  return FILE_STEMS[key] ?? key;
+}
+
+export function characterKind(character) {
+  const key = normalizeCharacter(character);
+  if (DIGITS.includes(key)) return "digit";
+  if (PUNCTUATION.includes(key)) return "punctuation";
+  return "letter";
+}
+
+export function characterKindLabel(character) {
+  const kind = characterKind(character);
+  if (kind === "digit") return "Digit";
+  if (kind === "punctuation") return "Punctuation";
+  return "Letter";
 }
 
 export function spokenName(character) {
@@ -142,6 +264,7 @@ export function spokenName(character) {
  * am_michael says "are" as unstressed ɑɹ, with a dark start. "ar" is the stressed ˈɑɹ.
  * am_michael says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose, the same input as af_heart's A.
  * am_michael's H is [aitch](/ˈeɪʧ/), I is [eye](/ˈaɪ/), and O is [oh](/oʊ/). E and 6 use "letter E" and "number six", then a cut.
+ * am_michael's @ is [at](/ˈæt/), [sign](/saɪn/), the Candidate 4 reading George chose.
  * af_heart says "kay" as kˈA, with a burst George heard as "tay". [kay](/keɪ/) is keɪ with no stress mark.
  * af_heart says "ay" as ˈI, the same sound as "eye". [ay](/ˈeɪ/) is the stressed ˈeɪ George chose.
  * af_heart says "aitch" with an extra syllable. "aitch, okay" is the reading George chose, then trimmed.
@@ -158,6 +281,7 @@ export const KOKORO_SPOKEN_OVERRIDES = Object.freeze({
     O: "[oh](/oʊ/)",
     R: "ar",
     6: "number six",
+    "@": "[at](/ˈæt/), [sign](/saɪn/)",
   }),
   af_heart: Object.freeze({
     A: "[ay](/ˈeɪ/)",
@@ -201,7 +325,7 @@ export function patternWords(character) {
 }
 
 /**
- * Morse events for text. Letters and digits are case-insensitive.
+ * Morse events for text. Letters are case-insensitive. Digits and punctuation stay as typed.
  * A space is a word gap of 7 units and replaces the 3-unit gap between characters.
  * A trailing space counts, so "PARIS " is the 50-unit reference word.
  * There is no extra gap after the final character when the text does not end in a space.
@@ -438,6 +562,15 @@ export const PRACTICE_SEQUENCES = Object.freeze([
     alphabet: DIGITS,
     length: 20,
     seed: "laserham-digits",
+    groupSize: 5,
+  }),
+  Object.freeze({
+    id: "punctuation",
+    title: "Punctuation",
+    description: "Random groups from the 15 ITU punctuation characters.",
+    alphabet: PUNCTUATION,
+    length: 20,
+    seed: "laserham-punctuation",
     groupSize: 5,
   }),
 ]);

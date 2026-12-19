@@ -12,7 +12,7 @@ import {
   kWeightCoefficients,
   median,
 } from "../js/loudness.js";
-import { CHARACTERS, DEFAULT_FREQUENCY, DEFAULT_GAP_SECONDS, DEFAULT_WPM, SAMPLE_RATE } from "../js/morse.js";
+import { CHARACTERS, DEFAULT_FREQUENCY, DEFAULT_GAP_SECONDS, DEFAULT_WPM, SAMPLE_RATE, characterFileStem } from "../js/morse.js";
 import { VOICES } from "../js/voices.js";
 import { decodePcm16Wav, renderMorse, silence } from "../js/wav.js";
 
@@ -72,7 +72,7 @@ test("each voice matches the tone, and the voices match each other", () => {
   const voiceLevels = [];
   for (const voice of VOICES) {
     const levels = CHARACTERS.map((character) => {
-      const decoded = readWav(`${voice.directory}/speech/${character}.wav`);
+      const decoded = readWav(`${voice.directory}/speech/${characterFileStem(character)}.wav`);
       assert.equal(decoded.sampleRate, SAMPLE_RATE);
       let peak = 0;
       for (const sample of decoded.samples) peak = Math.max(peak, Math.abs(sample));

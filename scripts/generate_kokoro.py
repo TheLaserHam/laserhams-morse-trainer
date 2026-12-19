@@ -5,6 +5,9 @@ Writes 24 kHz mono WAV files for af_heart and am_michael. The Node generator
 resamples them to 22050 Hz and matches their loudness to eSpeak NG.
 
 Kokoro-82M and these voices are Apache 2.0. The recordings we ship are CC BY 4.0.
+
+am_michael's @ is the Candidate 4 reading George chose:
+[at](/ˈæt/), [sign](/saɪn/)
 """
 
 from __future__ import annotations
@@ -15,6 +18,14 @@ import wave
 from pathlib import Path
 
 import numpy as np
+
+# George chose this am_michael reading for @. generate-audio.mjs already
+# writes the same override into names.json; this table keeps a direct run matching.
+CHOSEN_OVERRIDES = {
+    "am_michael": {
+        "@": "[at](/ˈæt/), [sign](/saɪn/)",
+    },
+}
 
 
 def enable_kokoro_import():
@@ -60,9 +71,11 @@ def main() -> None:
     if isinstance(payload, dict) and "names" in payload:
         names = payload["names"]
         overrides = payload.get("overrides", {})
+        stems = payload.get("stems", {})
     else:
         names = payload
         overrides = {}
+        stems = {}
     voices = ("af_heart", "am_michael")
     sample_rate = 24000
     speed = 1.0
@@ -70,7 +83,7 @@ def main() -> None:
     pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
 
     for voice in voices:
-        voice_text = overrides.get(voice, {})
+        voice_text = {**CHOSEN_OVERRIDES.get(voice, {}), **overrides.get(voice, {})}
         for character, spoken in names.items():
             text = voice_text.get(character, spoken)
             chunks = []
@@ -83,7 +96,8 @@ def main() -> None:
                 chunks.append(np.asarray(audio, dtype=np.float32).reshape(-1))
             if not chunks:
                 raise SystemExit(f"Kokoro produced no audio for {voice} {character}")
-            write_wav(out / voice / f"{character}.wav", np.concatenate(chunks), sample_rate)
+            stem = stems.get(character, character)
+            write_wav(out / voice / f"{stem}.wav", np.concatenate(chunks), sample_rate)
         print(f"kokoro {voice} {len(names)} files", flush=True)
 
     Path(args.meta).write_text(

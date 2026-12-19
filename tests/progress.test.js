@@ -46,6 +46,7 @@ test("progress ignores unknown characters and counts only real attempts", () => 
       K: { known: 2, missed: 1 },
       Q: { known: -3, missed: 1.5 },
       "?": { known: 4, missed: 4 },
+      "#": { known: 4, missed: 4 },
       7: { known: 1, missed: 0 },
     },
   });
@@ -54,8 +55,15 @@ test("progress ignores unknown characters and counts only real attempts", () => 
   assert.equal(cleaned.settings.sequenceLength, 40);
   assert.deepEqual(cleaned.progress.K, { known: 2, missed: 1 });
   assert.deepEqual(cleaned.progress[7], { known: 1, missed: 0 });
+  assert.deepEqual(cleaned.progress["?"], { known: 4, missed: 4 });
   assert.equal(cleaned.progress.Q, undefined);
-  assert.equal(cleaned.progress["?"], undefined);
+  assert.equal(cleaned.progress["#"], undefined);
+});
+
+test("lesson size accepts 1 to 51 characters and keeps the stored key", () => {
+  assert.equal(sanitizeSettings({ kochCount: 51 }).kochCount, 51);
+  assert.equal(sanitizeSettings({ kochCount: 52 }).kochCount, 51);
+  assert.equal(sanitizeSettings({ kochCount: 36 }).kochCount, 36);
 });
 
 test("recording an attempt does not change the previous progress object", () => {
@@ -65,5 +73,6 @@ test("recording an attempt does not change the previous progress object", () => 
   assert.deepEqual(before, { K: { known: 1, missed: 0 } });
   assert.deepEqual(known.K, { known: 2, missed: 0 });
   assert.deepEqual(missed.M, { known: 0, missed: 1 });
-  assert.throws(() => recordAttempt(before, "?", true), /Unsupported/);
+  assert.deepEqual(recordAttempt(before, "?", true)["?"], { known: 1, missed: 0 });
+  assert.throws(() => recordAttempt(before, "#", true), /Unsupported/);
 });

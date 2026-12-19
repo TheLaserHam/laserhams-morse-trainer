@@ -50,14 +50,29 @@ test("uppercase and lowercase letters are the same answer", () => {
   assert.equal(graded.score, 1);
 });
 
-test("keys that are not a letter or digit do not use an attempt", () => {
+test("keys that are not a lesson character do not use an attempt", () => {
   const start = { ...emptyTest(), active: true };
-  for (const typed of ["", " ", "?", "KK", "k m", "7."]) {
+  for (const typed of ["", " ", "#", "KK", "k m", "7.."]) {
     const graded = gradeAnswer(start, "K", typed);
     assert.equal(graded.accepted, false, typed);
     assert.equal(graded.score, 0);
     assert.equal(graded.attempts, 0);
   }
+});
+
+test("punctuation answers are accepted and must match exactly", () => {
+  assert.equal(answersMatch("?", "?"), true);
+  assert.equal(answersMatch(".", ","), false);
+  assert.equal(answersMatch('"', '"'), true);
+  assert.equal(answersMatch("'", "'"), true);
+  const graded = gradeAnswer({ ...emptyTest(), active: true }, ".", ".");
+  assert.equal(graded.accepted, true);
+  assert.equal(graded.correct, true);
+  assert.equal(graded.score, 1);
+  const missed = gradeAnswer({ ...emptyTest(), active: true }, "?", "!");
+  assert.equal(missed.accepted, true);
+  assert.equal(missed.correct, false);
+  assert.equal(missed.attempts, 1);
 });
 
 test("a test stops at 50 attempts and later answers do not change the score", () => {

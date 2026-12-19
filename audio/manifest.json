@@ -38,7 +38,22 @@
     "W": "double-you",
     "X": "ex",
     "Y": "why",
-    "Z": "zee"
+    "Z": "zee",
+    ".": "period",
+    ",": "comma",
+    "?": "question mark",
+    "/": "slash",
+    "=": "equals",
+    "+": "plus",
+    "-": "hyphen",
+    "(": "open parenthesis",
+    ")": "close parenthesis",
+    ":": "colon",
+    ";": "semicolon",
+    "'": "apostrophe",
+    "\"": "quotation mark",
+    "@": "at sign",
+    "!": "exclamation mark"
   },
   "defaults": {
     "wpm": 20,
@@ -64,6 +79,7 @@
       "package": "espeak-ng 1.51+dfsg-12build1",
       "repo": "https://github.com/espeak-ng/espeak-ng",
       "nativeSampleRate": 22050,
+      "spokenOverrides": {},
       "characters": [
         {
           "character": "A",
@@ -316,6 +332,111 @@
           "spoken": "nine",
           "speech": "audio/voices/espeak-ng/speech/9.wav",
           "mix": "audio/voices/espeak-ng/characters/9.wav"
+        },
+        {
+          "character": ".",
+          "pattern": ".-.-.-",
+          "spoken": "period",
+          "speech": "audio/voices/espeak-ng/speech/period.wav",
+          "mix": "audio/voices/espeak-ng/characters/period.wav"
+        },
+        {
+          "character": ",",
+          "pattern": "--..--",
+          "spoken": "comma",
+          "speech": "audio/voices/espeak-ng/speech/comma.wav",
+          "mix": "audio/voices/espeak-ng/characters/comma.wav"
+        },
+        {
+          "character": "?",
+          "pattern": "..--..",
+          "spoken": "question mark",
+          "speech": "audio/voices/espeak-ng/speech/question.wav",
+          "mix": "audio/voices/espeak-ng/characters/question.wav"
+        },
+        {
+          "character": "/",
+          "pattern": "-..-.",
+          "spoken": "slash",
+          "speech": "audio/voices/espeak-ng/speech/slash.wav",
+          "mix": "audio/voices/espeak-ng/characters/slash.wav"
+        },
+        {
+          "character": "=",
+          "pattern": "-...-",
+          "spoken": "equals",
+          "speech": "audio/voices/espeak-ng/speech/equals.wav",
+          "mix": "audio/voices/espeak-ng/characters/equals.wav"
+        },
+        {
+          "character": "+",
+          "pattern": ".-.-.",
+          "spoken": "plus",
+          "speech": "audio/voices/espeak-ng/speech/plus.wav",
+          "mix": "audio/voices/espeak-ng/characters/plus.wav"
+        },
+        {
+          "character": "-",
+          "pattern": "-....-",
+          "spoken": "hyphen",
+          "speech": "audio/voices/espeak-ng/speech/hyphen.wav",
+          "mix": "audio/voices/espeak-ng/characters/hyphen.wav"
+        },
+        {
+          "character": "(",
+          "pattern": "-.--.",
+          "spoken": "open parenthesis",
+          "speech": "audio/voices/espeak-ng/speech/open-paren.wav",
+          "mix": "audio/voices/espeak-ng/characters/open-paren.wav"
+        },
+        {
+          "character": ")",
+          "pattern": "-.--.-",
+          "spoken": "close parenthesis",
+          "speech": "audio/voices/espeak-ng/speech/close-paren.wav",
+          "mix": "audio/voices/espeak-ng/characters/close-paren.wav"
+        },
+        {
+          "character": ":",
+          "pattern": "---...",
+          "spoken": "colon",
+          "speech": "audio/voices/espeak-ng/speech/colon.wav",
+          "mix": "audio/voices/espeak-ng/characters/colon.wav"
+        },
+        {
+          "character": ";",
+          "pattern": "-.-.-.",
+          "spoken": "semicolon",
+          "speech": "audio/voices/espeak-ng/speech/semicolon.wav",
+          "mix": "audio/voices/espeak-ng/characters/semicolon.wav"
+        },
+        {
+          "character": "'",
+          "pattern": ".----.",
+          "spoken": "apostrophe",
+          "speech": "audio/voices/espeak-ng/speech/apostrophe.wav",
+          "mix": "audio/voices/espeak-ng/characters/apostrophe.wav"
+        },
+        {
+          "character": "\"",
+          "pattern": ".-..-.",
+          "spoken": "quotation mark",
+          "speech": "audio/voices/espeak-ng/speech/quote.wav",
+          "mix": "audio/voices/espeak-ng/characters/quote.wav"
+        },
+        {
+          "character": "@",
+          "pattern": ".--.-.",
+          "spoken": "at sign",
+          "speech": "audio/voices/espeak-ng/speech/at.wav",
+          "mix": "audio/voices/espeak-ng/characters/at.wav"
+        },
+        {
+          "character": "!",
+          "pattern": "-.-.--",
+          "spoken": "exclamation mark",
+          "speech": "audio/voices/espeak-ng/speech/exclamation.wav",
+          "mix": "audio/voices/espeak-ng/characters/exclamation.wav"
         }
       ],
       "sequences": [
@@ -338,6 +459,11 @@
           "id": "digits",
           "file": "audio/voices/espeak-ng/sequences/digits.wav",
           "transcript": "audio/voices/espeak-ng/sequences/digits.txt"
+        },
+        {
+          "id": "punctuation",
+          "file": "audio/voices/espeak-ng/sequences/punctuation.wav",
+          "transcript": "audio/voices/espeak-ng/sequences/punctuation.txt"
         }
       ]
     },
@@ -355,6 +481,13 @@
       "package": "kokoro 0.9.4",
       "repo": "hexgrad/Kokoro-82M",
       "nativeSampleRate": 24000,
+      "spokenOverrides": {
+        "6": "6.",
+        "9": "9.",
+        "A": "[ay](/ˈeɪ/)",
+        "H": "aitch, okay",
+        "K": "[kay](/keɪ/)"
+      },
       "characters": [
         {
           "character": "A",
@@ -607,6 +740,111 @@
           "spoken": "nine",
           "speech": "audio/voices/af-heart/speech/9.wav",
           "mix": "audio/voices/af-heart/characters/9.wav"
+        },
+        {
+          "character": ".",
+          "pattern": ".-.-.-",
+          "spoken": "period",
+          "speech": "audio/voices/af-heart/speech/period.wav",
+          "mix": "audio/voices/af-heart/characters/period.wav"
+        },
+        {
+          "character": ",",
+          "pattern": "--..--",
+          "spoken": "comma",
+          "speech": "audio/voices/af-heart/speech/comma.wav",
+          "mix": "audio/voices/af-heart/characters/comma.wav"
+        },
+        {
+          "character": "?",
+          "pattern": "..--..",
+          "spoken": "question mark",
+          "speech": "audio/voices/af-heart/speech/question.wav",
+          "mix": "audio/voices/af-heart/characters/question.wav"
+        },
+        {
+          "character": "/",
+          "pattern": "-..-.",
+          "spoken": "slash",
+          "speech": "audio/voices/af-heart/speech/slash.wav",
+          "mix": "audio/voices/af-heart/characters/slash.wav"
+        },
+        {
+          "character": "=",
+          "pattern": "-...-",
+          "spoken": "equals",
+          "speech": "audio/voices/af-heart/speech/equals.wav",
+          "mix": "audio/voices/af-heart/characters/equals.wav"
+        },
+        {
+          "character": "+",
+          "pattern": ".-.-.",
+          "spoken": "plus",
+          "speech": "audio/voices/af-heart/speech/plus.wav",
+          "mix": "audio/voices/af-heart/characters/plus.wav"
+        },
+        {
+          "character": "-",
+          "pattern": "-....-",
+          "spoken": "hyphen",
+          "speech": "audio/voices/af-heart/speech/hyphen.wav",
+          "mix": "audio/voices/af-heart/characters/hyphen.wav"
+        },
+        {
+          "character": "(",
+          "pattern": "-.--.",
+          "spoken": "open parenthesis",
+          "speech": "audio/voices/af-heart/speech/open-paren.wav",
+          "mix": "audio/voices/af-heart/characters/open-paren.wav"
+        },
+        {
+          "character": ")",
+          "pattern": "-.--.-",
+          "spoken": "close parenthesis",
+          "speech": "audio/voices/af-heart/speech/close-paren.wav",
+          "mix": "audio/voices/af-heart/characters/close-paren.wav"
+        },
+        {
+          "character": ":",
+          "pattern": "---...",
+          "spoken": "colon",
+          "speech": "audio/voices/af-heart/speech/colon.wav",
+          "mix": "audio/voices/af-heart/characters/colon.wav"
+        },
+        {
+          "character": ";",
+          "pattern": "-.-.-.",
+          "spoken": "semicolon",
+          "speech": "audio/voices/af-heart/speech/semicolon.wav",
+          "mix": "audio/voices/af-heart/characters/semicolon.wav"
+        },
+        {
+          "character": "'",
+          "pattern": ".----.",
+          "spoken": "apostrophe",
+          "speech": "audio/voices/af-heart/speech/apostrophe.wav",
+          "mix": "audio/voices/af-heart/characters/apostrophe.wav"
+        },
+        {
+          "character": "\"",
+          "pattern": ".-..-.",
+          "spoken": "quotation mark",
+          "speech": "audio/voices/af-heart/speech/quote.wav",
+          "mix": "audio/voices/af-heart/characters/quote.wav"
+        },
+        {
+          "character": "@",
+          "pattern": ".--.-.",
+          "spoken": "at sign",
+          "speech": "audio/voices/af-heart/speech/at.wav",
+          "mix": "audio/voices/af-heart/characters/at.wav"
+        },
+        {
+          "character": "!",
+          "pattern": "-.-.--",
+          "spoken": "exclamation mark",
+          "speech": "audio/voices/af-heart/speech/exclamation.wav",
+          "mix": "audio/voices/af-heart/characters/exclamation.wav"
         }
       ],
       "sequences": [
@@ -629,6 +867,11 @@
           "id": "digits",
           "file": "audio/voices/af-heart/sequences/digits.wav",
           "transcript": "audio/voices/af-heart/sequences/digits.txt"
+        },
+        {
+          "id": "punctuation",
+          "file": "audio/voices/af-heart/sequences/punctuation.wav",
+          "transcript": "audio/voices/af-heart/sequences/punctuation.txt"
         }
       ]
     },
@@ -646,6 +889,16 @@
       "package": "kokoro 0.9.4",
       "repo": "hexgrad/Kokoro-82M",
       "nativeSampleRate": 24000,
+      "spokenOverrides": {
+        "6": "number six",
+        "@": "[at](/ˈæt/), [sign](/saɪn/)",
+        "A": "[ay](/ˈeɪ/)",
+        "E": "letter E",
+        "H": "[aitch](/ˈeɪʧ/)",
+        "I": "[eye](/ˈaɪ/)",
+        "O": "[oh](/oʊ/)",
+        "R": "ar"
+      },
       "characters": [
         {
           "character": "A",
@@ -898,6 +1151,111 @@
           "spoken": "nine",
           "speech": "audio/voices/am-michael/speech/9.wav",
           "mix": "audio/voices/am-michael/characters/9.wav"
+        },
+        {
+          "character": ".",
+          "pattern": ".-.-.-",
+          "spoken": "period",
+          "speech": "audio/voices/am-michael/speech/period.wav",
+          "mix": "audio/voices/am-michael/characters/period.wav"
+        },
+        {
+          "character": ",",
+          "pattern": "--..--",
+          "spoken": "comma",
+          "speech": "audio/voices/am-michael/speech/comma.wav",
+          "mix": "audio/voices/am-michael/characters/comma.wav"
+        },
+        {
+          "character": "?",
+          "pattern": "..--..",
+          "spoken": "question mark",
+          "speech": "audio/voices/am-michael/speech/question.wav",
+          "mix": "audio/voices/am-michael/characters/question.wav"
+        },
+        {
+          "character": "/",
+          "pattern": "-..-.",
+          "spoken": "slash",
+          "speech": "audio/voices/am-michael/speech/slash.wav",
+          "mix": "audio/voices/am-michael/characters/slash.wav"
+        },
+        {
+          "character": "=",
+          "pattern": "-...-",
+          "spoken": "equals",
+          "speech": "audio/voices/am-michael/speech/equals.wav",
+          "mix": "audio/voices/am-michael/characters/equals.wav"
+        },
+        {
+          "character": "+",
+          "pattern": ".-.-.",
+          "spoken": "plus",
+          "speech": "audio/voices/am-michael/speech/plus.wav",
+          "mix": "audio/voices/am-michael/characters/plus.wav"
+        },
+        {
+          "character": "-",
+          "pattern": "-....-",
+          "spoken": "hyphen",
+          "speech": "audio/voices/am-michael/speech/hyphen.wav",
+          "mix": "audio/voices/am-michael/characters/hyphen.wav"
+        },
+        {
+          "character": "(",
+          "pattern": "-.--.",
+          "spoken": "open parenthesis",
+          "speech": "audio/voices/am-michael/speech/open-paren.wav",
+          "mix": "audio/voices/am-michael/characters/open-paren.wav"
+        },
+        {
+          "character": ")",
+          "pattern": "-.--.-",
+          "spoken": "close parenthesis",
+          "speech": "audio/voices/am-michael/speech/close-paren.wav",
+          "mix": "audio/voices/am-michael/characters/close-paren.wav"
+        },
+        {
+          "character": ":",
+          "pattern": "---...",
+          "spoken": "colon",
+          "speech": "audio/voices/am-michael/speech/colon.wav",
+          "mix": "audio/voices/am-michael/characters/colon.wav"
+        },
+        {
+          "character": ";",
+          "pattern": "-.-.-.",
+          "spoken": "semicolon",
+          "speech": "audio/voices/am-michael/speech/semicolon.wav",
+          "mix": "audio/voices/am-michael/characters/semicolon.wav"
+        },
+        {
+          "character": "'",
+          "pattern": ".----.",
+          "spoken": "apostrophe",
+          "speech": "audio/voices/am-michael/speech/apostrophe.wav",
+          "mix": "audio/voices/am-michael/characters/apostrophe.wav"
+        },
+        {
+          "character": "\"",
+          "pattern": ".-..-.",
+          "spoken": "quotation mark",
+          "speech": "audio/voices/am-michael/speech/quote.wav",
+          "mix": "audio/voices/am-michael/characters/quote.wav"
+        },
+        {
+          "character": "@",
+          "pattern": ".--.-.",
+          "spoken": "at sign",
+          "speech": "audio/voices/am-michael/speech/at.wav",
+          "mix": "audio/voices/am-michael/characters/at.wav"
+        },
+        {
+          "character": "!",
+          "pattern": "-.-.--",
+          "spoken": "exclamation mark",
+          "speech": "audio/voices/am-michael/speech/exclamation.wav",
+          "mix": "audio/voices/am-michael/characters/exclamation.wav"
         }
       ],
       "sequences": [
@@ -920,6 +1278,11 @@
           "id": "digits",
           "file": "audio/voices/am-michael/sequences/digits.wav",
           "transcript": "audio/voices/am-michael/sequences/digits.txt"
+        },
+        {
+          "id": "punctuation",
+          "file": "audio/voices/am-michael/sequences/punctuation.wav",
+          "transcript": "audio/voices/am-michael/sequences/punctuation.txt"
         }
       ]
     }
@@ -1016,6 +1379,33 @@
       "groupSize": 5,
       "text": "98703213102052852919",
       "groupedText": "98703 21310 20528 52919"
+    },
+    {
+      "id": "punctuation",
+      "title": "Punctuation",
+      "description": "Random groups from the 15 ITU punctuation characters.",
+      "seed": "laserham-punctuation",
+      "alphabet": [
+        ".",
+        ",",
+        "?",
+        "/",
+        "=",
+        "+",
+        "-",
+        "(",
+        ")",
+        ":",
+        ";",
+        "'",
+        "\"",
+        "@",
+        "!"
+      ],
+      "length": 20,
+      "groupSize": 5,
+      "text": ";\";:\"),:@=-.=(++(;-;",
+      "groupedText": ";\";:\" ),:@= -.=(+ +(;-;"
     }
   ]
 }

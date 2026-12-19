@@ -8,8 +8,10 @@ import {
   CHARACTERS,
   DEFAULT_GAP_SECONDS,
   DEFAULT_WPM,
+  PUNCTUATION,
   SAMPLE_RATE,
   SPOKEN_NAMES,
+  characterFileStem,
   generateSequence,
   patternUnits,
 } from "../js/morse.js";
@@ -292,6 +294,17 @@ test("am_michael A is the approved stressed eɪ pronunciation, and am_michael R 
   );
 });
 
+test("am_michael @ is the approved Candidate 4 recording", () => {
+  assert.equal(
+    sha256("audio/voices/am-michael/speech/at.wav"),
+    "75e993ec0d0bcd6a483627be55fd0dbcb5f9fe47fc5d6eaee11b29547723e60a",
+  );
+  assert.equal(
+    sha256("audio/voices/am-michael/characters/at.wav"),
+    "94c605db76268c797742293065ea47b9322609ab108c52a942afdc73f4ae9e20",
+  );
+});
+
 test("am_michael R is the approved stressed pronunciation, and the other R recordings stay", () => {
   assert.equal(
     sha256("audio/voices/am-michael/speech/R.wav"),
@@ -331,7 +344,8 @@ test("shipped audio matches the manifest, every voice, and Morse timing", () => 
   assert.equal(manifest.defaults.wpm, DEFAULT_WPM);
   assert.equal(manifest.defaults.gapSeconds, DEFAULT_GAP_SECONDS);
   assert.equal(manifest.defaults.sampleRate, SAMPLE_RATE);
-  assert.equal(manifest.sequences.length, 4);
+  assert.equal(manifest.sequences.length, 5);
+  assert.equal(manifest.sequences.at(-1).id, "punctuation");
 
   const espeak = manifest.voices.find((voice) => voice.id === "espeak-ng");
   assert.equal(espeak.engine, "eSpeak NG");
@@ -349,14 +363,26 @@ test("shipped audio matches the manifest, every voice, and Morse timing", () => 
     const gapSamples = Math.round(DEFAULT_GAP_SECONDS * SAMPLE_RATE);
     for (const entry of voice.characters) {
       assert.equal(entry.spoken, SPOKEN_NAMES[entry.character]);
+      assert.equal(entry.speech.endsWith(`/${characterFileStem(entry.character)}.wav`), true);
+      assert.equal(entry.mix.endsWith(`/${characterFileStem(entry.character)}.wav`), true);
+      if (PUNCTUATION.includes(entry.character)) {
+        assert.equal(entry.speech.includes(`${entry.character}.wav`), false);
+      }
       const spoken = readWav(entry.speech);
       assert.equal(spoken.sampleRate, SAMPLE_RATE);
       const spokenSeconds = spoken.samples.length / SAMPLE_RATE;
       assert.ok(spokenSeconds > 0.12 && spokenSeconds < 3.5, `${voice.id} ${entry.character} speech length`);
       if (voice.id !== "espeak-ng") {
         const reference = readWav(espeak.characters.find((item) => item.character === entry.character).speech);
-        const ratio = rms(spoken.samples) / rms(reference.samples);
-        assert.ok(ratio > 0.55 && ratio < 1.25, `${voice.id} ${entry.character} loudness ${ratio}`);
+        if (PUNCTUATION.includes(entry.character)) {
+          const delta = Math.abs(
+            activeLoudnessLufs(spoken.samples, SAMPLE_RATE) - activeLoudnessLufs(reference.samples, SAMPLE_RATE),
+          );
+          assert.ok(delta < 3, `${voice.id} ${entry.character} loudness ${delta}`);
+        } else {
+          const ratio = rms(spoken.samples) / rms(reference.samples);
+          assert.ok(ratio > 0.55 && ratio < 1.25, `${voice.id} ${entry.character} loudness ${ratio}`);
+        }
       }
 
       const mixed = readWav(entry.mix);

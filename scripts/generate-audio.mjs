@@ -6,9 +6,13 @@
 // and then resampled to 22050 Hz. Each voice is then given one gain so its
 // median K-weighted loudness matches the shared target. The Morse tone uses
 // the same target. A gain that would push a peak above 0.95 stops there.
+//
+// --punctuation adds only the 15 ITU punctuation recordings. It does not
+// rewrite A–Z or 0–9 speech, mixes, or the existing practice sequences.
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,16 +21,21 @@ import {
   DEFAULT_FREQUENCY,
   DEFAULT_GAP_SECONDS,
   DEFAULT_WPM,
+  DIGITS,
+  LETTERS,
   PRACTICE_SEQUENCES,
+  PUNCTUATION,
   SAMPLE_RATE,
   SEQUENCE_END_SECONDS,
   SEQUENCE_TAIL_SECONDS,
   SPEECH_ENGINE,
+  characterFileStem,
   generateSequence,
   patternOf,
   espeakSpokenText,
   kokoroSpokenText,
   spokenName,
+  KOKORO_SPOKEN_OVERRIDES,
 } from "../js/morse.js";
 import {
   LOUDNESS_PEAK_LIMIT,
@@ -34,6 +43,7 @@ import {
   activeLoudnessLufs,
   applyGain,
   gainForMedianLoudness,
+  median,
 } from "../js/loudness.js";
 import {
   decodePcm16Wav,
@@ -51,16 +61,9 @@ import { DEFAULT_VOICE_ID, VOICES } from "../js/voices.js";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
 const rebuildEspeak = args.has("--espeak");
-
-const espeakVersion = execFileSync(SPEECH_ENGINE.command, ["--version"], { encoding: "utf8" }).trim();
-let espeakPackage = "";
-try {
-  espeakPackage = execFileSync("dpkg-query", ["-W", "-f=${Package} ${Version}", "espeak-ng"], {
-    encoding: "utf8",
-  }).trim();
-} catch {
-  espeakPackage = "";
-}
+const punctuationOnly = args.has("--punctuation");
+const LETTERS_AND_DIGITS = Object.freeze([...LETTERS, ...DIGITS]);
+const EXISTING_SEQUENCE_IDS = Object.freeze(["koch-start", "koch-six", "letters", "digits"]);
 
 const renderOptions = {
   wpm: DEFAULT_WPM,
@@ -69,10 +72,49 @@ const renderOptions = {
   sampleRate: SAMPLE_RATE,
 };
 
-function loadSpeechDirectory(directory) {
+function speechPath(directory, character) {
+  return path.join(root, directory, "speech", `${characterFileStem(character)}.wav`);
+}
+
+function mixPath(directory, character) {
+  return path.join(root, directory, "characters", `${characterFileStem(character)}.wav`);
+}
+
+function sha256File(filePath) {
+  return createHash("sha256").update(readFileSync(filePath)).digest("hex");
+}
+
+function protectedAudioHashes() {
+  const hashes = new Map();
+  for (const voice of VOICES) {
+    for (const character of LETTERS_AND_DIGITS) {
+      for (const filePath of [speechPath(voice.directory, character), mixPath(voice.directory, character)]) {
+        hashes.set(filePath, sha256File(filePath));
+      }
+    }
+    for (const sequenceId of EXISTING_SEQUENCE_IDS) {
+      for (const extension of ["wav", "txt"]) {
+        const filePath = path.join(root, voice.directory, "sequences", `${sequenceId}.${extension}`);
+        hashes.set(filePath, sha256File(filePath));
+      }
+    }
+  }
+  return hashes;
+}
+
+function assertProtectedAudioUnchanged(before) {
+  for (const [filePath, hash] of before) {
+    const next = sha256File(filePath);
+    if (next !== hash) {
+      throw new Error(`Approved audio changed: ${path.relative(root, filePath)}`);
+    }
+  }
+}
+
+function loadSpeech(directory, characters) {
   const speech = new Map();
-  for (const character of CHARACTERS) {
-    const decoded = decodePcm16Wav(readFileSync(path.join(root, directory, "speech", `${character}.wav`)));
+  for (const character of characters) {
+    const decoded = decodePcm16Wav(readFileSync(speechPath(directory, character)));
     if (decoded.sampleRate !== SAMPLE_RATE) {
       throw new Error(`${directory} ${character} is ${decoded.sampleRate} Hz, expected ${SAMPLE_RATE}.`);
     }
@@ -81,29 +123,36 @@ function loadSpeechDirectory(directory) {
   return speech;
 }
 
-function levelSpeech(speech, targetLufs) {
-  const recordings = CHARACTERS.map((character) => speech.get(character));
+function loadSpeechDirectory(directory) {
+  return loadSpeech(directory, CHARACTERS);
+}
+
+function levelSpeech(speech, characters, targetLufs) {
+  const recordings = characters.map((character) => speech.get(character));
   const match = gainForMedianLoudness(recordings, SAMPLE_RATE, targetLufs, LOUDNESS_PEAK_LIMIT);
-  const leveled = new Map();
-  for (const character of CHARACTERS) leveled.set(character, applyGain(speech.get(character), match.gain));
+  const leveled = new Map(speech);
+  for (const character of characters) leveled.set(character, applyGain(speech.get(character), match.gain));
   return { speech: leveled, ...match };
 }
 
-function writeMixes(voice, speech) {
+function writeCharacterMixes(voice, speech, characters) {
   const characterDir = path.join(root, voice.directory, "characters");
-  const sequenceDir = path.join(root, voice.directory, "sequences");
   mkdirSync(characterDir, { recursive: true });
-  mkdirSync(sequenceDir, { recursive: true });
-  for (const character of CHARACTERS) {
+  for (const character of characters) {
     const mixed = renderNamedCharacter({
       ...renderOptions,
       character,
       speechSamples: speech.get(character),
       tailSeconds: 0,
     });
-    writeFileSync(path.join(characterDir, `${character}.wav`), encodePcm16Wav(mixed, SAMPLE_RATE));
+    writeFileSync(mixPath(voice.directory, character), encodePcm16Wav(mixed, SAMPLE_RATE));
   }
-  for (const sequence of PRACTICE_SEQUENCES) {
+}
+
+function writeSequences(voice, speech, sequences) {
+  const sequenceDir = path.join(root, voice.directory, "sequences");
+  mkdirSync(sequenceDir, { recursive: true });
+  for (const sequence of sequences) {
     const generated = generateSequence(sequence);
     const mixed = renderNamedSequence({
       ...renderOptions,
@@ -117,48 +166,52 @@ function writeMixes(voice, speech) {
   }
 }
 
+function writeMixes(voice, speech) {
+  writeCharacterMixes(voice, speech, CHARACTERS);
+  writeSequences(voice, speech, PRACTICE_SEQUENCES);
+}
+
+function synthesizeEspeak(character, tempDir) {
+  const rawPath = path.join(tempDir, `${characterFileStem(character)}.wav`);
+  execFileSync(
+    SPEECH_ENGINE.command,
+    [
+      "-v",
+      SPEECH_ENGINE.voice,
+      "-s",
+      String(SPEECH_ENGINE.speed),
+      "-p",
+      String(SPEECH_ENGINE.pitch),
+      "-a",
+      String(SPEECH_ENGINE.amplitude),
+      "-w",
+      rawPath,
+      espeakSpokenText(character),
+    ],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+  const decoded = decodePcm16Wav(readFileSync(rawPath));
+  if (decoded.sampleRate !== SAMPLE_RATE) {
+    throw new Error(`eSpeak NG wrote ${decoded.sampleRate} Hz, expected ${SAMPLE_RATE}.`);
+  }
+  const trimmed = trimSilence(decoded.samples, decoded.sampleRate);
+  const peak = trimmed.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+  if (trimmed.length < SAMPLE_RATE * 0.15 || peak < 0.05) {
+    throw new Error(`Spoken audio for ${character} looks empty.`);
+  }
+  return trimmed;
+}
+
 function generateEspeak(voice) {
   const speechDir = path.join(root, voice.directory, "speech");
   mkdirSync(speechDir, { recursive: true });
   const tempDir = mkdtempSync(path.join(tmpdir(), "laserham-espeak-"));
   let speech = new Map();
   try {
+    for (const character of CHARACTERS) speech.set(character, synthesizeEspeak(character, tempDir));
+    const leveled = levelSpeech(speech, CHARACTERS, LOUDNESS_TARGET_LUFS);
     for (const character of CHARACTERS) {
-      const rawPath = path.join(tempDir, `${character}.wav`);
-      execFileSync(
-        SPEECH_ENGINE.command,
-        [
-          "-v",
-          SPEECH_ENGINE.voice,
-          "-s",
-          String(SPEECH_ENGINE.speed),
-          "-p",
-          String(SPEECH_ENGINE.pitch),
-          "-a",
-          String(SPEECH_ENGINE.amplitude),
-          "-w",
-          rawPath,
-          espeakSpokenText(character),
-        ],
-        { stdio: ["ignore", "ignore", "pipe"] },
-      );
-      const decoded = decodePcm16Wav(readFileSync(rawPath));
-      if (decoded.sampleRate !== SAMPLE_RATE) {
-        throw new Error(`eSpeak NG wrote ${decoded.sampleRate} Hz, expected ${SAMPLE_RATE}.`);
-      }
-      const trimmed = trimSilence(decoded.samples, decoded.sampleRate);
-      const peak = trimmed.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
-      if (trimmed.length < SAMPLE_RATE * 0.15 || peak < 0.05) {
-        throw new Error(`Spoken audio for ${character} looks empty.`);
-      }
-      speech.set(character, trimmed);
-    }
-    const leveled = levelSpeech(speech, LOUDNESS_TARGET_LUFS);
-    for (const character of CHARACTERS) {
-      writeFileSync(
-        path.join(speechDir, `${character}.wav`),
-        encodePcm16Wav(leveled.speech.get(character), SAMPLE_RATE),
-      );
+      writeFileSync(speechPath(voice.directory, character), encodePcm16Wav(leveled.speech.get(character), SAMPLE_RATE));
     }
     speech = leveled.speech;
     process.stdout.write(`espeak-ng loudness gain ${leveled.gain.toFixed(4)}\n`);
@@ -169,67 +222,72 @@ function generateEspeak(voice) {
   return speech;
 }
 
-function prepareKokoro(referenceSpeech) {
+function namesPayload(characters) {
+  return {
+    names: Object.fromEntries(characters.map((character) => [character, spokenName(character)])),
+    stems: Object.fromEntries(characters.map((character) => [character, characterFileStem(character)])),
+    overrides: Object.fromEntries(
+      VOICES.filter((voice) => voice.engine === "Kokoro-82M").map((voice) => [
+        voice.engineVoice,
+        Object.fromEntries(characters.map((character) => [character, kokoroSpokenText(voice.engineVoice, character)])),
+      ]),
+    ),
+  };
+}
+
+function runKokoro(characters) {
   const tempDir = mkdtempSync(path.join(tmpdir(), "laserham-kokoro-"));
   const namesPath = path.join(tempDir, "names.json");
   const metaPath = path.join(tempDir, "meta.json");
   const rawDir = path.join(tempDir, "raw");
-  writeFileSync(
-    namesPath,
-    JSON.stringify({
-      names: Object.fromEntries(CHARACTERS.map((character) => [character, spokenName(character)])),
-      overrides: Object.fromEntries(
-        VOICES.filter((voice) => voice.engine === "Kokoro-82M").map((voice) => [
-          voice.engineVoice,
-          Object.fromEntries(CHARACTERS.map((character) => [character, kokoroSpokenText(voice.engineVoice, character)])),
-        ]),
-      ),
-    }),
+  writeFileSync(namesPath, JSON.stringify(namesPayload(characters)));
+  execFileSync(
+    "python3",
+    [path.join(root, "scripts", "generate_kokoro.py"), "--names", namesPath, "--out", rawDir, "--meta", metaPath],
+    { stdio: "inherit" },
   );
+  return { tempDir, rawDir, meta: JSON.parse(readFileSync(metaPath, "utf8")) };
+}
+
+function decodeKokoroCharacter(voice, rawDir, character) {
+  const decoded = decodePcm16Wav(readFileSync(path.join(rawDir, voice.engineVoice, `${characterFileStem(character)}.wav`)));
+  const resampled = resampleLinear(decoded.samples, decoded.sampleRate, SAMPLE_RATE);
+  const trimmedSpeech = trimSilence(resampled, SAMPLE_RATE);
+  const trimmed =
+    voice.engineVoice === "af_heart"
+      ? afHeartPostTrim(character, trimmedSpeech, SAMPLE_RATE)
+      : voice.engineVoice === "am_michael"
+        ? amMichaelPostTrim(character, trimmedSpeech, SAMPLE_RATE)
+        : trimmedSpeech;
+  const peak = trimmed.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+  if (trimmed.length < SAMPLE_RATE * 0.12 || peak < 0.02) {
+    throw new Error(`Kokoro audio for ${voice.id} ${character} looks empty.`);
+  }
+  return trimmed;
+}
+
+function prepareKokoro(referenceSpeech) {
+  const generated = runKokoro(CHARACTERS);
   try {
-    execFileSync("python3", [
-      path.join(root, "scripts", "generate_kokoro.py"),
-      "--names",
-      namesPath,
-      "--out",
-      rawDir,
-      "--meta",
-      metaPath,
-    ], { stdio: "inherit" });
-    const meta = JSON.parse(readFileSync(metaPath, "utf8"));
     const voices = new Map();
     for (const voice of VOICES.filter((item) => item.engine === "Kokoro-82M")) {
       let speech = new Map();
-      const speechDir = path.join(root, voice.directory, "speech");
-      mkdirSync(speechDir, { recursive: true });
+      mkdirSync(path.join(root, voice.directory, "speech"), { recursive: true });
       for (const character of CHARACTERS) {
-        const decoded = decodePcm16Wav(readFileSync(path.join(rawDir, voice.engineVoice, `${character}.wav`)));
-        const resampled = resampleLinear(decoded.samples, decoded.sampleRate, SAMPLE_RATE);
-        const trimmedSpeech = trimSilence(resampled, SAMPLE_RATE);
-        const trimmed =
-          voice.engineVoice === "af_heart"
-            ? afHeartPostTrim(character, trimmedSpeech, SAMPLE_RATE)
-            : voice.engineVoice === "am_michael"
-              ? amMichaelPostTrim(character, trimmedSpeech, SAMPLE_RATE)
-              : trimmedSpeech;
-        const peak = trimmed.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
-        if (trimmed.length < SAMPLE_RATE * 0.12 || peak < 0.02) {
-          throw new Error(`Kokoro audio for ${voice.id} ${character} looks empty.`);
-        }
-        speech.set(character, trimmed);
+        speech.set(character, decodeKokoroCharacter(voice, generated.rawDir, character));
       }
       const referenceLevel = gainForMedianLoudness(
         CHARACTERS.map((character) => referenceSpeech.get(character)),
         SAMPLE_RATE,
         LOUDNESS_TARGET_LUFS,
       ).medianLufs;
-      const leveled = levelSpeech(speech, referenceLevel);
+      const leveled = levelSpeech(speech, CHARACTERS, referenceLevel);
       if (voice.engineVoice === "af_heart") {
         leveled.speech.set("E", afHeartSpokenE(leveled.speech.get("B"), SAMPLE_RATE));
       }
       for (const character of CHARACTERS) {
         const matched = leveled.speech.get(character);
-        writeFileSync(path.join(speechDir, `${character}.wav`), encodePcm16Wav(matched, SAMPLE_RATE));
+        writeFileSync(speechPath(voice.directory, character), encodePcm16Wav(matched, SAMPLE_RATE));
         process.stdout.write(
           `${voice.id} ${character} ${(matched.length / SAMPLE_RATE).toFixed(2)}s ` +
             `lufs ${activeLoudnessLufs(matched, SAMPLE_RATE).toFixed(2)}\n`,
@@ -238,84 +296,164 @@ function prepareKokoro(referenceSpeech) {
       process.stdout.write(`${voice.id} loudness gain ${leveled.gain.toFixed(4)}\n`);
       speech = leveled.speech;
       writeMixes(voice, speech);
-      voices.set(voice.id, { speech, meta });
+      voices.set(voice.id, { speech, meta: generated.meta });
     }
-    return { meta, voices };
+    return { meta: generated.meta, voices };
   } finally {
-    rmSync(tempDir, { recursive: true, force: true });
+    rmSync(generated.tempDir, { recursive: true, force: true });
   }
 }
 
-const espeakVoice = VOICES.find((voice) => voice.id === "espeak-ng");
-const referenceSpeech = rebuildEspeak ? generateEspeak(espeakVoice) : loadSpeechDirectory(espeakVoice.directory);
-const kokoro = prepareKokoro(referenceSpeech);
+function existingVoiceLevel(directory) {
+  const speech = loadSpeech(directory, LETTERS_AND_DIGITS);
+  return median(LETTERS_AND_DIGITS.map((character) => activeLoudnessLufs(speech.get(character), SAMPLE_RATE)));
+}
 
-const sequences = PRACTICE_SEQUENCES.map((sequence) => {
-  const generated = generateSequence(sequence);
-  return {
-    id: sequence.id,
-    title: sequence.title,
-    description: sequence.description,
-    seed: sequence.seed,
-    alphabet: [...sequence.alphabet],
-    length: sequence.length,
-    groupSize: sequence.groupSize,
-    text: generated.text,
-    groupedText: generated.groupedText,
-  };
-});
+function writePunctuationSpeech(voice, speech) {
+  mkdirSync(path.join(root, voice.directory, "speech"), { recursive: true });
+  for (const character of PUNCTUATION) {
+    const matched = speech.get(character);
+    writeFileSync(speechPath(voice.directory, character), encodePcm16Wav(matched, SAMPLE_RATE));
+    process.stdout.write(
+      `${voice.id} ${characterFileStem(character)} ${(matched.length / SAMPLE_RATE).toFixed(2)}s ` +
+        `lufs ${activeLoudnessLufs(matched, SAMPLE_RATE).toFixed(2)}\n`,
+    );
+  }
+}
 
-const manifest = {
-  license: "CC-BY-4.0",
-  attribution:
-    "LaserHam’s Morse Trainer by TheLaserHam. Spoken names synthesized with eSpeak NG and Kokoro-82M.",
-  defaultVoice: DEFAULT_VOICE_ID,
-  spokenNames: Object.fromEntries(CHARACTERS.map((character) => [character, spokenName(character)])),
-  defaults: {
-    wpm: DEFAULT_WPM,
-    frequencyHz: DEFAULT_FREQUENCY,
-    gapSeconds: DEFAULT_GAP_SECONDS,
-    tailSeconds: SEQUENCE_TAIL_SECONDS,
-    endSeconds: SEQUENCE_END_SECONDS,
-    sampleRate: SAMPLE_RATE,
-  },
-  loudness:
-    "The Morse tone and each voice are set to the same K-weighted loudness (ITU-R BS.1770), measured on the sounding audio and not on the silent gaps. One gain is used for a whole voice. A gain that would push a peak above 0.95 stops there.",
-  voices: VOICES.map((voice) => {
-    const kokoroMeta = voice.engine === "Kokoro-82M" ? kokoro.meta : null;
+function generatePunctuation() {
+  const protectedHashes = protectedAudioHashes();
+  const punctuationSequence = PRACTICE_SEQUENCES.filter((sequence) => sequence.id === "punctuation");
+  const espeakVoice = VOICES.find((voice) => voice.id === "espeak-ng");
+  const espeakTarget = existingVoiceLevel(espeakVoice.directory);
+  const tempDir = mkdtempSync(path.join(tmpdir(), "laserham-espeak-punct-"));
+  try {
+    const raw = new Map();
+    for (const character of PUNCTUATION) raw.set(character, synthesizeEspeak(character, tempDir));
+    const leveled = levelSpeech(raw, PUNCTUATION, espeakTarget);
+    writePunctuationSpeech(espeakVoice, leveled.speech);
+    process.stdout.write(`espeak-ng punctuation loudness gain ${leveled.gain.toFixed(4)} target ${espeakTarget.toFixed(2)}\n`);
+    const speech = loadSpeechDirectory(espeakVoice.directory);
+    writeCharacterMixes(espeakVoice, speech, PUNCTUATION);
+    writeSequences(espeakVoice, speech, punctuationSequence);
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+
+  const generated = runKokoro(PUNCTUATION);
+  try {
+    for (const voice of VOICES.filter((item) => item.engine === "Kokoro-82M")) {
+      const raw = new Map();
+      for (const character of PUNCTUATION) raw.set(character, decodeKokoroCharacter(voice, generated.rawDir, character));
+      const target = existingVoiceLevel(voice.directory);
+      const leveled = levelSpeech(raw, PUNCTUATION, target);
+      writePunctuationSpeech(voice, leveled.speech);
+      process.stdout.write(`${voice.id} punctuation loudness gain ${leveled.gain.toFixed(4)} target ${target.toFixed(2)}\n`);
+      const speech = loadSpeechDirectory(voice.directory);
+      writeCharacterMixes(voice, speech, PUNCTUATION);
+      writeSequences(voice, speech, punctuationSequence);
+    }
+  } finally {
+    rmSync(generated.tempDir, { recursive: true, force: true });
+  }
+
+  writeManifest(readExistingManifest());
+  assertProtectedAudioUnchanged(protectedHashes);
+  process.stdout.write(`Wrote punctuation for ${VOICES.length} voices.\n`);
+}
+
+function sequenceRecords() {
+  return PRACTICE_SEQUENCES.map((sequence) => {
+    const generated = generateSequence(sequence);
     return {
-      id: voice.id,
-      label: voice.label,
-      detail: voice.detail,
-      engine: voice.engine,
-      engineVoice: voice.engineVoice,
-      gender: voice.gender,
-      license: voice.license,
-      outputLicense: "CC-BY-4.0",
-      directory: voice.directory,
-      version: voice.engine === "eSpeak NG" ? espeakVersion : kokoroMeta.package,
-      package: voice.engine === "eSpeak NG" ? espeakPackage : kokoroMeta.package,
-      repo: kokoroMeta ? kokoroMeta.repo : "https://github.com/espeak-ng/espeak-ng",
-      nativeSampleRate: voice.engine === "eSpeak NG" ? SAMPLE_RATE : kokoroMeta.sampleRate,
-      characters: CHARACTERS.map((character) => ({
-        character,
-        pattern: patternOf(character),
-        spoken: spokenName(character),
-        speech: `${voice.directory}/speech/${character}.wav`,
-        mix: `${voice.directory}/characters/${character}.wav`,
-      })),
-      sequences: sequences.map((sequence) => ({
-        id: sequence.id,
-        file: `${voice.directory}/sequences/${sequence.id}.wav`,
-        transcript: `${voice.directory}/sequences/${sequence.id}.txt`,
-      })),
+      id: sequence.id,
+      title: sequence.title,
+      description: sequence.description,
+      seed: sequence.seed,
+      alphabet: [...sequence.alphabet],
+      length: sequence.length,
+      groupSize: sequence.groupSize,
+      text: generated.text,
+      groupedText: generated.groupedText,
     };
-  }),
-  sequences,
-};
+  });
+}
 
-writeFileSync(path.join(root, "audio", "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-process.stdout.write(`Wrote ${VOICES.length} voices.\n`);
+function characterRecords(voice) {
+  return CHARACTERS.map((character) => ({
+    character,
+    pattern: patternOf(character),
+    spoken: spokenName(character),
+    speech: `${voice.directory}/speech/${characterFileStem(character)}.wav`,
+    mix: `${voice.directory}/characters/${characterFileStem(character)}.wav`,
+  }));
+}
+
+function sequenceFiles(voice) {
+  return PRACTICE_SEQUENCES.map((sequence) => ({
+    id: sequence.id,
+    file: `${voice.directory}/sequences/${sequence.id}.wav`,
+    transcript: `${voice.directory}/sequences/${sequence.id}.txt`,
+  }));
+}
+
+function readExistingManifest() {
+  const manifestPath = path.join(root, "audio", "manifest.json");
+  if (!existsSync(manifestPath)) return null;
+  return JSON.parse(readFileSync(manifestPath, "utf8"));
+}
+
+function writeManifest(existing, extras = {}) {
+  const sequences = sequenceRecords();
+  const previousVoices = new Map((existing?.voices ?? []).map((voice) => [voice.id, voice]));
+  const manifest = {
+    license: "CC-BY-4.0",
+    attribution: "LaserHam’s Morse Trainer by TheLaserHam. Spoken names synthesized with eSpeak NG and Kokoro-82M.",
+    defaultVoice: DEFAULT_VOICE_ID,
+    spokenNames: Object.fromEntries(CHARACTERS.map((character) => [character, spokenName(character)])),
+    defaults: {
+      wpm: DEFAULT_WPM,
+      frequencyHz: DEFAULT_FREQUENCY,
+      gapSeconds: DEFAULT_GAP_SECONDS,
+      tailSeconds: SEQUENCE_TAIL_SECONDS,
+      endSeconds: SEQUENCE_END_SECONDS,
+      sampleRate: SAMPLE_RATE,
+    },
+    loudness:
+      "The Morse tone and each voice are set to the same K-weighted loudness (ITU-R BS.1770), measured on the sounding audio and not on the silent gaps. One gain is used for a whole voice. A gain that would push a peak above 0.95 stops there.",
+    voices: VOICES.map((voice) => {
+      const previous = previousVoices.get(voice.id) ?? {};
+      const kokoroMeta = extras.kokoroMeta;
+      return {
+        id: voice.id,
+        label: voice.label,
+        detail: voice.detail,
+        engine: voice.engine,
+        engineVoice: voice.engineVoice,
+        gender: voice.gender,
+        license: voice.license,
+        outputLicense: "CC-BY-4.0",
+        directory: voice.directory,
+        version:
+          extras.espeakVersion && voice.engine === "eSpeak NG"
+            ? extras.espeakVersion
+            : previous.version ?? (voice.engine === "eSpeak NG" ? extras.espeakVersion : kokoroMeta?.package),
+        package:
+          extras.espeakPackage && voice.engine === "eSpeak NG"
+            ? extras.espeakPackage
+            : previous.package ?? (voice.engine === "eSpeak NG" ? extras.espeakPackage : kokoroMeta?.package),
+        repo: previous.repo ?? (kokoroMeta && voice.engine === "Kokoro-82M" ? kokoroMeta.repo : "https://github.com/espeak-ng/espeak-ng"),
+        nativeSampleRate:
+          previous.nativeSampleRate ?? (voice.engine === "eSpeak NG" ? SAMPLE_RATE : kokoroMeta?.sampleRate ?? 24000),
+        spokenOverrides: KOKORO_SPOKEN_OVERRIDES[voice.engineVoice] ?? {},
+        characters: characterRecords(voice),
+        sequences: sequenceFiles(voice),
+      };
+    }),
+    sequences,
+  };
+  writeFileSync(path.join(root, "audio", "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+}
 
 function transcript(voice, sequence, generated) {
   const engineLine =
@@ -338,4 +476,28 @@ function transcript(voice, sequence, generated) {
     generated.groupedText,
     "",
   ].join("\n");
+}
+
+if (punctuationOnly) {
+  generatePunctuation();
+} else {
+  const espeakVersion = execFileSync(SPEECH_ENGINE.command, ["--version"], { encoding: "utf8" }).trim();
+  let espeakPackage = "";
+  try {
+    espeakPackage = execFileSync("dpkg-query", ["-W", "-f=${Package} ${Version}", "espeak-ng"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    espeakPackage = "";
+  }
+
+  const espeakVoice = VOICES.find((voice) => voice.id === "espeak-ng");
+  const referenceSpeech = rebuildEspeak ? generateEspeak(espeakVoice) : loadSpeechDirectory(espeakVoice.directory);
+  const kokoro = prepareKokoro(referenceSpeech);
+  writeManifest(readExistingManifest(), {
+    espeakVersion,
+    espeakPackage,
+    kokoroMeta: kokoro.meta,
+  });
+  process.stdout.write(`Wrote ${VOICES.length} voices.\n`);
 }
